@@ -1,0 +1,51 @@
+---
+import type { PathwayView } from '../../lib/content';
+import { url } from '../../lib/url';
+import { routes } from '../../lib/slugs.mjs';
+import { plural, hrs } from '../../lib/roman';
+interface Props { v: PathwayView; others: { id: string; title: string }[] }
+const { v, others } = Astro.props;
+const { d, steps, pathway } = v;
+const needs = (s: (typeof steps)[number]) => s.prereqSteps.map((i) => steps[i].course);
+---
+<div class="tm">
+  <nav class="tm-tree" aria-label="Pathways">
+    <p class="tm-tree__root">~/pathways</p>
+    <p class="tm-tree__dir is-open">▾ {pathway.id}/</p>
+    <ul>
+      {steps.map((s) => (
+        <li data-step={s.index}><a href={url(s.href)}><span class="tm-glyph" aria-hidden="true"></span>{s.course}</a></li>
+      ))}
+    </ul>
+    {others.map((o) => <p class="tm-tree__dir"><a href={url(routes.pathway(o.id))}>▸ {o.id}/</a></p>)}
+  </nav>
+  <div class="tm-main">
+    <div class="tm-crumb"><span>pathways / {pathway.id}</span><span><span data-count>0 / {v.totalLessons}</span> lessons</span></div>
+    <h1 class="tm-title">{pathway.id}</h1>
+    <p class="tm-lede">{d.title}. {plural(steps.length, 'course')}, about {hrs(v.totalHours)}.</p>
+    <div class="tm-grid">
+      <ol class="tm-graph">
+        {steps.map((s) => (
+          <li class="tm-node" data-step={s.index}>
+            <span class="tm-node__rail" aria-hidden="true"><span class="tm-node__dot"></span></span>
+            <div class="tm-node__body">
+              <a class="tm-node__name" href={url(s.href)}>{s.course}</a>
+              <div class="tm-node__meta">{hrs(s.hours)} · {plural(s.lessons.length, 'lesson')}{needs(s).length > 0 && ` · needs ${needs(s).join(', ')}`}</div>
+              <div class="tm-node__bar" data-step-pct><span></span></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <section class="tm-next" aria-label="Up next">
+        <div class="tm-next__head"><span>next › <span data-next="course"></span></span><span data-next="meta"></span></div>
+        <div class="tm-next__body">
+          <h2 class="tm-next__title" data-next="title">{steps[0]?.lessons[0]?.title}</h2>
+          {steps.map((s) => (
+            <pre class="tm-next__code" data-step={s.index}><code>{s.preview ?? s.lessons.map((l) => `# ${l.number}  ${l.title}`).join('\n')}</code></pre>
+          ))}
+          <a class="btn btn--primary" data-next-link href={url(steps[0]?.lessons[0]?.href ?? '/')}>continue</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

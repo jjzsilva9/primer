@@ -25,7 +25,8 @@ point it at any subject.
 - **Mock tests**: timed, with countdown, question navigator and flags, multiple-choice and **numeric answers with tolerance** (fractions like `3/8` accepted) for mental maths and interview practice, scored review at the end.
 - **Glossary** per course.
 - **Progress tracking** in `localStorage` only: completed lessons, solved quizzes and exercises, best test scores, progress bars and a daily streak. No accounts, no backend, no tracking.
-- Light/dark mode, responsive, accessible, fonts bundled, no external requests except Pyodide (loaded only when an exercise needs it).
+- **Six themes, each in light and dark**: Textbook, Terminal, Metro, Trail, Notebook and Brutalist. Learners pick one from the palette button in the header, and the choice is saved in their browser. The themes differ in more than colour: each has its own typography, components and pathway view. For example, Textbook shows a table of contents, Metro draws a route map with one line per strand, and Trail shows a winding path with a daily goal.
+- Responsive and accessible, with fonts bundled. The only external request is Pyodide, which loads only when an exercise needs it.
 - **Validation tooling**: zod schemas for every content file, a link/id checker, and an exercise checker that proves every reference solution passes its tests and every starter fails them.
 
 ## Quick start: generate a pathway with Claude Code
@@ -156,6 +157,22 @@ BASE_PATH=/ SITE_URL=https://learn.example.com npm run build
    npm run check
    ```
 5. Deploy as above. Colours and fonts are CSS variables at the top of `src/styles/global.css`.
+
+## Themes
+
+Click the palette icon in the header to choose a theme and light, dark or system mode.
+
+| Theme | Feel | Pathway view |
+| --- | --- | --- |
+| Textbook (default) | Serif, hairline rules, margin notes | Numbered table of contents with "you are here" |
+| Terminal | Monospace, dark-first, amber | File tree, commit-graph line and a "next" panel with a code preview |
+| Metro | Swiss grid, thick rules | Transit map: one coloured line per strand, interchanges, "next stop" |
+| Trail | Rounded, chunky buttons | Winding trail of lesson nodes, checkpoints, daily goal and streak |
+| Notebook | Cells on grid paper | Contents notebook with collapsible course cells and progress output |
+| Brutalist | Thick borders, loud colour | Stacked course tickets |
+
+For the Metro map, give a pathway `strands` (id, name, optional colour) and give
+each step a `strand`. To add your own theme, see "Themes" in [`CLAUDE.md`](CLAUDE.md).
 
 ## How it works
 

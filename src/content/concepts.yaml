@@ -44,3 +44,8 @@
 - id: standard-error
   name: Monte Carlo error
   description: The standard error of a Monte Carlo estimate and the 1/sqrt(n) law.
+
+# ── example-estimation ───────────────────────────────────────────────────────
+- id: ev-shortcuts
+  name: Expected-value shortcuts
+  description: Symmetry and linearity tricks for computing expectations in your head.

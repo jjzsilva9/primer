@@ -1,0 +1,37 @@
+---
+title: Expected value in your head
+order: 1
+minutes: 6
+summary: Symmetry and linearity, the two shortcuts interviewers look for.
+objectives:
+  - Use symmetry to write down an expectation without summing
+  - Split a messy quantity into indicators and add their expectations
+teaches: [ev-shortcuts]
+---
+
+<Recall course="example-probability" concept="expectation">
+$\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$, whether or not $X$ and $Y$ are independent.
+</Recall>
+
+## Symmetry
+
+If a distribution is symmetric about $m$, its mean is $m$. A fair die is
+symmetric about $3.5$, so $\mathbb{E}[X] = 3.5$ with no arithmetic. The sum of
+two dice is symmetric about $7$.
+
+## Indicators
+
+Write a count as a sum of 0/1 indicators. The expected number of sixes in ten
+rolls is $10 \times \tfrac16$: each roll contributes $\tfrac16$, and linearity
+does the rest.
+
+<Quiz
+  question="You shuffle a deck of 52 cards. What is the expected number of cards directly followed by a card of the same suit?"
+  options={["$4$", "$12$", "$13$", "$26$"]}
+  answer={1}
+  explanation="There are 51 adjacent pairs, and each matches suit with probability $12/51$. By linearity the expectation is $51 \times 12/51 = 12$."
+/>
+
+Not sure? Check a mental answer with a quick
+[Monte Carlo simulation](/courses/example-monte-carlo/simulation/monte-carlo-with-numpy/),
+then take the [drill](/courses/example-estimation/tests/ev-drill/).

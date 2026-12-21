@@ -2,7 +2,7 @@
 export default {
   /** Shown in the header, page titles and the home page. */
   name: 'Primer',
-  tagline: 'Courses you build with Claude Code, learn in the browser.',
+  tagline: 'Courses generated with Claude Code from sources you choose. Exercises run in the browser.',
   /** Default base path (GitHub Pages serves project sites at /<repo-name>/).
    *  The deploy workflow overrides this automatically via BASE_PATH. */
   basePath: '/primer',

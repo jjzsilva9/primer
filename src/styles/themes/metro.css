@@ -1,0 +1,105 @@
+/* ── Theme: Metro ────────────────────────────────────────────────────────────
+ * Swiss grid and transit diagram: grotesk headings, thick black rules, flat
+ * colour. Pathway = route map with one line per strand. */
+:root[data-theme='metro'] {
+  --bg: #FFFFFF; --bg-elev: #FFFFFF; --bg-sunk: #F2F2F2;
+  --text: #111111; --text-muted: #555555; --text-faint: #6B6B6B;
+  --border: #DDDDDD; --border-strong: #111111;
+  --accent: #D7392B; --accent-ink: #FFFFFF; --accent-soft: #FBE6E3; --accent-text: #B8301F;
+  --ok: #1E7E4A; --ok-soft: #E1F2E8; --bad: #C0301F; --bad-soft: #FBE6E3; --warn: #8F5A00; --warn-soft: #FBF0DC;
+  --streak: #D7392B; --code-bg: #F7F7F7; --code-active: #EFEFEF; --selection: #FFD9D3;
+  --syn-keyword: #C0301F; --syn-string: #1E7E4A; --syn-number: #2E5BFF; --syn-comment: #6B6B6B; --syn-function: #111111; --syn-class: #7A3BB5;
+  --font-body: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
+  --font-label: 'Inter Variable', ui-sans-serif, sans-serif;
+  --display-weight: 700; --display-tracking: -0.03em;
+  --h1-size: clamp(2.4rem, 5.4vw, 3.6rem); --h2-size: 1.55rem;
+  --label-size: 0.74rem; --label-weight: 700; --label-tracking: 0.06em;
+  --radius-sm: 0; --radius-md: 0; --radius: 0; --radius-lg: 0; --radius-pill: 999px; --radius-btn: 0;
+  --bw: 1px; --bw-strong: 2px;
+  --btn-primary-bg: #111111; --btn-primary-ink: #FFFFFF; --btn-primary-hover: #D7392B;
+  --nav-size: 0.95rem; --maxw: 1200px; --header-h: 68px;
+  --header-bg: var(--bg);
+}
+:root[data-theme='metro'][data-mode='dark'] {
+  --bg: #0F0F10; --bg-elev: #161618; --bg-sunk: #1F1F23;
+  --text: #F2F2F2; --text-muted: #B8B8B8; --text-faint: #949494;
+  --border: #2E2E33; --border-strong: #F2F2F2;
+  --accent: #FF5A47; --accent-ink: #0F0F10; --accent-soft: #3A1A16; --accent-text: #FF7A69;
+  --ok: #3FCF7F; --ok-soft: #12301F; --bad: #FF7A69; --bad-soft: #3A1A16; --warn: #F2B84B; --warn-soft: #33290F;
+  --streak: #FF7A69; --code-bg: #141416; --code-active: #1E1E22; --selection: #4A1F1A;
+  --syn-keyword: #FF7A69; --syn-string: #3FCF7F; --syn-number: #7EA0FF; --syn-comment: #8A8A8A; --syn-function: #F2F2F2; --syn-class: #C79BFF;
+  --btn-primary-bg: #F2F2F2; --btn-primary-ink: #0F0F10; --btn-primary-hover: #FF5A47;
+}
+:root[data-theme='metro'] .pv--metro { display: block; }
+[data-theme='metro'] .brand__mark { width: 20px; height: 20px; border-radius: 50%; background: none; border: 5px solid var(--text); font-size: 0; }
+[data-theme='metro'] .site-header { border-bottom: 2px solid var(--border-strong); backdrop-filter: none; }
+[data-theme='metro'] .site-nav a { font-weight: 600; }
+[data-theme='metro'] .site-nav a[aria-current='page'] { background: none; box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+[data-theme='metro'] .streak { border-radius: 999px; border-width: 2px; border-color: var(--text); color: var(--text); }
+[data-theme='metro'] .progress__track { height: 8px; border: 0; background: var(--bg-sunk); }
+[data-theme='metro'] .progress__fill { background: var(--text); }
+[data-theme='metro'] .course-hero { border-bottom: 2px solid var(--border-strong); }
+[data-theme='metro'] .section-head { border-bottom: 2px solid var(--border-strong); padding-bottom: 10px; }
+[data-theme='metro'] .home-path { border-top-color: var(--border); }
+[data-theme='metro'] .lesson-list, [data-theme='metro'] .quiz, [data-theme='metro'] .exercise, [data-theme='metro'] .mock__q, [data-theme='metro'] .scorecard, [data-theme='metro'] .review > li, [data-theme='metro'] .stats div, [data-theme='metro'] .list-card, [data-theme='metro'] .lesson-complete, [data-theme='metro'] .pager a, [data-theme='metro'] .continue, [data-theme='metro'] .side-card, [data-theme='metro'] .objectives { border: 2px solid var(--border-strong); box-shadow: none; }
+[data-theme='metro'] .continue { border-left: 10px solid var(--accent); }
+[data-theme='metro'] .check { border-width: 3px; }
+[data-theme='metro'] .is-done .check, [data-theme='metro'] .is-done > .check { background: var(--text); border-color: var(--text); color: var(--bg); }
+[data-theme='metro'] .module__num { color: var(--text); font-size: 2.6rem; }
+[data-theme='metro'] .sidebar { border-right: 2px solid var(--border-strong); }
+[data-theme='metro'] .sidebar li a[aria-current='page'] { background: var(--text); color: var(--bg); }
+[data-theme='metro'] .sidebar li a[aria-current='page'] .check { border-color: var(--bg); }
+[data-theme='metro'] .objectives li::before { content: '●'; color: var(--accent); font-size: .7em; top: .35em; }
+[data-theme='metro'] .callout { background: var(--bg-sunk); border-left: 8px solid var(--accent); }
+[data-theme='metro'] .callout--tip { border-left-color: var(--ok); }
+[data-theme='metro'] .callout--recall { border: 2px solid var(--border-strong); border-left: 8px solid var(--text); background: none; }
+[data-theme='metro'] .option { border-width: 2px; }
+[data-theme='metro'] .option__letter { border-radius: 50%; border-width: 2px; }
+[data-theme='metro'] .option.is-selected { border-color: var(--text); background: var(--bg-sunk); }
+[data-theme='metro'] .option.is-selected .option__letter { background: var(--text); border-color: var(--text); color: var(--bg); }
+[data-theme='metro'] .mock__bar { border: 2px solid var(--border-strong); box-shadow: none; }
+[data-theme='metro'] .qnav__b { border-radius: 50%; border-width: 2px; }
+[data-theme='metro'] .qnav__b.is-current { border-color: var(--text); }
+[data-theme='metro'] .review > li { border-left-width: 10px; border-left-color: var(--ok); }
+[data-theme='metro'] .review > li.is-wrong { border-left-color: var(--bad); }
+
+/* Pathway: transit map */
+.mt { padding-top: 32px; }
+.mt-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--border-strong); }
+.mt-title { font: 700 clamp(2.3rem, 5.4vw, 3.6rem)/1 var(--font-display); letter-spacing: -0.03em; margin: 0; max-width: 18ch; }
+.mt-stats { display: flex; gap: 32px; margin: 0; }
+.mt-stats div { font-size: .85rem; color: var(--text-muted); }
+.mt-stats dt { order: 2; }
+.mt-stats div { display: flex; flex-direction: column-reverse; }
+.mt-stats dd { margin: 0; font: 700 1.75rem/1.1 var(--font-display); color: var(--text); }
+.mt-map { overflow-x: auto; padding: 8px 0; }
+.mt-map svg { display: block; margin: 0 auto; max-width: none; }
+.mt-map--v { display: none; }
+.mt-line { fill: none; stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; }
+.mt-line--branch { stroke-width: 8; }
+.mt-station { cursor: pointer; }
+.mt-dot { fill: var(--bg); stroke: var(--line); stroke-width: 5; }
+.mt-dot--x { stroke: var(--text); stroke-width: 5; }
+.mt-station.is-done .mt-dot { fill: var(--line); }
+.mt-station.is-done .mt-dot--x { fill: var(--text); }
+.mt-here-ring { fill: none; stroke: var(--text); stroke-width: 6; display: none; }
+.mt-station.is-current .mt-here-ring { display: block; }
+.mt-here { display: none; }
+.mt-here rect { fill: var(--text); }
+.mt-here text { fill: var(--bg); font: 600 12px var(--font-body); }
+.mt-station.is-current .mt-here { display: block; }
+.mt-name { fill: var(--text); font: 600 15px var(--font-body); }
+.mt-sub { fill: var(--text-muted); font: 400 13px var(--font-body); }
+.mt-station:hover .mt-name { fill: var(--accent-text); text-decoration: underline; }
+.mt-station:focus-visible { outline: none; }
+.mt-station:focus-visible .mt-dot { stroke-width: 8; }
+.mt-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; border-top: 1px solid var(--border); padding-top: 24px; }
+.mt-info .label { margin: 0 0 12px; }
+.mt-next { font: 700 1.6rem/1.2 var(--font-display); letter-spacing: -0.02em; margin: 0 0 6px; }
+.mt-info .muted { margin: 0 0 18px; }
+.mt-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.mt-legend li { display: flex; align-items: center; gap: 12px; }
+.mt-legend span { width: 28px; height: 8px; }
+.mt-note { margin: 0 0 6px; line-height: 1.55; }
+@media (max-width: 760px) { .mt-map--h { display: none; } .mt-map--v { display: block; } .mt-map--v svg { margin: 0; } .mt-stats { gap: 22px; } }

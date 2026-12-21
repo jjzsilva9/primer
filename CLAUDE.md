@@ -58,6 +58,8 @@ src/lib/
   progress.ts        localStorage progress store (try/catch everywhere), streaks
   progress-ui.ts     hydrates data-progress / data-done-key / data-streak markup
   rehype-base-links.mjs  prefixes root-relative links in MDX with the base path
+src/styles/         fonts.css (self-hosted), base.css (tokens-only components), themes/<id>.css
+src/components/pathway/  one pathway view per theme + PathwayViews.astro
 src/pages/          index, pathways/{index,[pathway]}, courses/[course]/{index, [module]/[lesson], projects/, tests/, glossary}
 scripts/            check-content.mjs (+ --ledger), check-exercises.mjs, pdf-toc.py
 .github/workflows/deploy.yml   checks + build + GitHub Pages deploy (base path auto-detected)
@@ -134,11 +136,42 @@ Imports in code/tests (numpy, pandas, scipy, …) are auto-loaded by Pyodide;
 `packages:` is only for extra pure-Python wheels installed via micropip.
 Keep tests deterministic (seed RNGs) and fast (< 1 s each).
 
+## Themes
+
+Learners choose one of six themes (Textbook, Terminal, Metro, Trail, Notebook,
+Brutalist) and light/dark/system mode from the palette button in the header.
+The choice is stored in localStorage (`primer:theme-name`, `primer:mode`) and
+applied by an inline script in `src/layouts/Base.astro` before first paint, as
+`<html data-theme="…" data-mode="light|dark">`.
+
+- `src/lib/themes.mjs`: registry (id, name, picker note, swatch colours, font).
+- `src/styles/base.css`: layout and components written only against tokens.
+- `src/styles/themes/<id>.css`: tokens for light (`:root[data-theme='id']`) and
+  dark (`:root[data-theme='id'][data-mode='dark']`), component overrides scoped
+  with `[data-theme='id']`, and the styles of that theme's pathway view.
+- `src/components/pathway/Pathway<Name>.astro`: each theme's pathway page.
+  `PathwayViews.astro` renders all of them server-side; CSS shows only the
+  active one (`:root[data-theme='id'] .pv--id { display: block }`), so
+  switching is instant and works without JavaScript. Shared state classes
+  (`is-done`, `is-current`, `is-locked`) and "next lesson" fields come from
+  `src/lib/pathway-state.ts` (see its header for the data-attribute contract).
+- The Metro map is SVG generated at build time by `src/lib/metro.ts` from
+  pathway `strands` and each step's `strand`.
+
+**Adding a theme:** add an entry to `THEMES` in `src/lib/themes.mjs`; create
+`src/styles/themes/<id>.css` defining every colour token for light and dark
+(copy an existing file; keep WCAG AA contrast for text, muted text and accent
+text) and import it in `Base.astro`; create
+`src/components/pathway/Pathway<Name>.astro` and add it to `PathwayViews.astro`
+inside `<div class="pv pv--<id>">`. Self-host any new font with fontsource
+(`src/styles/fonts.css`). Check home, pathway, lesson and mock-test pages in
+light, dark and at 390px wide.
+
 ## Conventions
 
 - Don't add a backend, accounts or analytics; keep it a static site.
-- Design tokens are CSS variables in `src/styles/global.css` (light + dark).
-  Reuse classes (`.btn`, `.pill`, `.callout`, `.side-card`) rather than inventing new ones.
+- Design tokens are CSS variables set per theme (see "Themes"). Components in
+  `base.css` use tokens only; reuse classes (`.btn`, `.pill`, `.callout`, `.side-card`).
 - After changing components or content: `npm run check`.
 - Content must be original writing (see the copyright rule in the skill). Never commit `sources/` files.
 - Don't name other learning platforms in the site UI or README.

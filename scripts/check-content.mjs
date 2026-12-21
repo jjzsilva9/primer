@@ -316,6 +316,10 @@ if (pathways.length) knownRoutes.add(routes.pathways());
 const coursesInPathways = new Set();
 for (const { id, file, data: P } of pathways) {
   const steps = (P.steps ?? []).map((s) => s?.course);
+  const strandIds = new Set((P.strands ?? []).map((s) => s?.id));
+  (P.steps ?? []).forEach((s, i) => {
+    if (s?.strand && !strandIds.has(s.strand)) err(file, `step ${i + 1} (${s.course}): strand "${s.strand}" is not listed under strands`);
+  });
   const entry = new Set(P.entry_assumes ?? []);
   checkConcepts(file, entry, 'entry_assumes');
   const known = new Set(entry); // concepts available before the current step

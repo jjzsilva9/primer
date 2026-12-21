@@ -1,0 +1,54 @@
+---
+import type { PathwayView } from '../../lib/content';
+import { url } from '../../lib/url';
+import { plural, hrs } from '../../lib/roman';
+import { mdInline } from '../../lib/markdown';
+interface Props { v: PathwayView }
+const { v } = Astro.props;
+const { d, steps, pathway } = v;
+---
+<div class="nb wrap">
+  <section class="nb-cell nb-cell--md">
+    <h1 class="nb-title">{d.title}</h1>
+    <p set:html={mdInline(d.description)} />
+  </section>
+  <section class="nb-cell nb-cell--code">
+    <div class="nb-in"><span class="nb-prompt">In&nbsp;[1]:</span><code>progress("{pathway.id}")</code></div>
+    <div class="nb-out">
+      <span class="nb-prompt">Out[1]:</span>
+      <div class="nb-out__body">
+        <div class="nb-bar" data-progress data-keys={steps.flatMap((s) => s.keys).join(',')}><span></span></div>
+        <code><span data-count>0 / {v.totalLessons}</span> lessons · <span data-pct>0</span>% · {plural(steps.length, 'course')} · {hrs(v.totalHours)}</code>
+      </div>
+    </div>
+  </section>
+  {steps.map((s, i) => (
+    <details class="nb-section" data-step={s.index} open>
+      <summary class="nb-cell nb-cell--head">
+        <span class="nb-caret" aria-hidden="true"></span>
+        <span class="nb-h"># {i + 1}. {s.title}</span>
+        <span class="nb-state" data-step-count>0 / {s.lessons.length}</span>
+      </summary>
+      <div class="nb-cell nb-cell--md nb-indent">
+        <p class="nb-why">{s.why}</p>
+        <ul class="nb-lessons">
+          {s.lessons.map((l) => (
+            <li data-lesson={l.key}><span class="nb-box" aria-hidden="true"></span><a href={url(l.href)}>{l.number} {l.title}</a><span class="nb-min">{l.minutes} min</span></li>
+          ))}
+        </ul>
+        <a class="nb-open" href={url(s.href)}>Open course →</a>
+      </div>
+    </details>
+  ))}
+  <section class="nb-cell nb-cell--code">
+    <div class="nb-in"><span class="nb-prompt">In&nbsp;[{steps.length + 2}]:</span><code>next_lesson()</code></div>
+    <div class="nb-out">
+      <span class="nb-prompt">Out[{steps.length + 2}]:</span>
+      <div class="nb-out__body">
+        <strong data-next="title">{steps[0]?.lessons[0]?.title}</strong>
+        <span class="muted" data-next="meta"></span>
+        <a class="btn btn--primary" data-next-link href={url(steps[0]?.lessons[0]?.href ?? '/')}><span data-next-label>Start</span> →</a>
+      </div>
+    </div>
+  </section>
+</div>

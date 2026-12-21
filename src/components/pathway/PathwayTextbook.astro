@@ -1,0 +1,63 @@
+---
+import type { PathwayView } from '../../lib/content';
+import { url } from '../../lib/url';
+import { roman, plural, hrs } from '../../lib/roman';
+import { mdInline } from '../../lib/markdown';
+interface Props { v: PathwayView }
+const { v } = Astro.props;
+const { d, steps } = v;
+---
+<div class="tb wrap">
+  <div class="tb__main">
+    <p class="label">Pathway · {plural(steps.length, 'course')} · about {hrs(v.totalHours)}</p>
+    <h1 class="tb__title">{d.title}</h1>
+    <p class="tb__lede" set:html={mdInline(d.goal)} />
+    <ol class="tb-toc">
+      {steps.map((s) => (
+        <li class="tb-toc__item" data-step={s.index}>
+          <div class="tb-toc__row">
+            <span class="tb-toc__num">{roman(s.index + 1)}</span>
+            {s.draft ? <span class="tb-toc__title">{s.title}</span> : <a class="tb-toc__title" href={url(s.href)}>{s.title}</a>}
+            <span class="tb-toc__status">
+              <span class="st-done">Done</span>
+              <span class="st-cur" data-step-count>0 / {s.lessons.length}</span>
+              <span class="st-todo">{s.draft ? 'Planned' : hrs(s.hours)}</span>
+            </span>
+          </div>
+          <p class="tb-toc__why">{s.why}</p>
+          {s.lessons.length > 0 && (
+            <ol class="tb-toc__lessons">
+              {s.lessons.map((l) => (
+                <li data-lesson={l.key}>
+                  <a href={url(l.href)}><span class="tb-toc__ln">{l.number}</span> {l.title}</a>
+                  <span class="mk-done"> · done</span><span class="mk-here"> · you are here</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <aside class="tb__margin">
+    <div class="tb-continue">
+      <p class="label" data-next-label>Continue</p>
+      <p class="tb-continue__title" data-next="title">{steps[0]?.lessons[0]?.title}</p>
+      <p class="tb-continue__meta" data-next="meta"></p>
+      <a class="btn btn--primary" data-next-link href={url(steps[0]?.lessons[0]?.href ?? steps[0]?.href ?? '/')}>Resume reading</a>
+      <p class="tb-continue__count"><span data-count>0 / {v.totalLessons}</span> lessons</p>
+    </div>
+    {v.entry.length > 0 && (
+      <div>
+        <p class="label">Before you start</p>
+        <p>{v.entry.join(', ')}. Each course teaches what the next one needs.</p>
+      </div>
+    )}
+    {d.sources.length > 0 && (
+      <div>
+        <p class="label">Based on</p>
+        {d.sources.map((s) => <p class="tb-src">{s.url ? <a href={s.url} rel="noopener"><i>{s.title}</i></a> : <i>{s.title}</i>}{s.author && `, ${s.author}`}</p>)}
+      </div>
+    )}
+  </aside>
+</div>

@@ -1,0 +1,25 @@
+---
+// Renders every theme's pathway view server-side; CSS shows the one matching
+// <html data-theme>. All views share one [data-pathway-root] so progress state
+// (src/lib/pathway-state.ts) applies to whichever is visible.
+import type { PathwayView } from '../../lib/content';
+import { stepsJson } from '../../lib/content';
+import { url } from '../../lib/url';
+import Textbook from './PathwayTextbook.astro';
+import Terminal from './PathwayTerminal.astro';
+import Metro from './PathwayMetro.astro';
+import Trail from './PathwayTrail.astro';
+import Notebook from './PathwayNotebook.astro';
+import Brutalist from './PathwayBrutalist.astro';
+
+interface Props { v: PathwayView; others: { id: string; title: string }[] }
+const { v, others } = Astro.props;
+---
+<div data-pathway-root data-steps={stepsJson(v, url)} data-title={v.d.title}>
+  <div class="pv pv--textbook"><Textbook v={v} /></div>
+  <div class="pv pv--terminal"><Terminal v={v} others={others} /></div>
+  <div class="pv pv--metro"><Metro v={v} /></div>
+  <div class="pv pv--trail"><Trail v={v} /></div>
+  <div class="pv pv--notebook"><Notebook v={v} /></div>
+  <div class="pv pv--brutalist"><Brutalist v={v} /></div>
+</div>

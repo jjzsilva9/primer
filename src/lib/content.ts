@@ -147,3 +147,75 @@ export async function getTeachers() {
   }
   return map;
 }
+
+const STRAND_COLOURS = ['#D7392B', '#1E9E5A', '#2E5BFF', '#E8890C', '#8E44AD', '#00838F'];
+
+/** Everything a themed pathway view needs, plus the JSON consumed by pathway-state.ts. */
+export async function getPathwayView(pathwayId: string) {
+  const { pathway, steps, minutes } = await getPathwayTree(pathwayId);
+  const concepts = await getConceptMap();
+  const d = pathway.data;
+  const strands = d.strands.length ? d.strands : [{ id: 'main', name: 'Main line' }];
+  const strandList = strands.map((s, i) => ({ ...s, color: s.color ?? STRAND_COLOURS[i % STRAND_COLOURS.length] }));
+  const view = await Promise.all(steps.map(async (s, i) => {
+    const c = s.tree.course.data;
+    const hours = c.estimated_hours ?? Math.round((s.tree.minutes / 60) * 10) / 10;
+    const lessons = s.tree.flat.map((l, j) => ({
+      key: l.key,
+      title: l.entry.data.title,
+      href: l.href,
+      minutes: l.entry.data.minutes,
+      exercises: l.exerciseIds.length,
+      number: `${i + 1}.${j + 1}`,
+      module: l.moduleTitle,
+    }));
+    let preview: string | null = null;
+    for (const l of s.tree.flat) {
+      if (!l.exerciseIds.length) continue;
+      const ex = await getEntry('exercises', l.exerciseIds[0]);
+      if (ex) { preview = ex.data.starter.trim().split('\n').slice(0, 7).join('\n'); break; }
+    }
+    const prereqSteps = c.prerequisites.map((p) => steps.findIndex((x) => x.course === p)).filter((x) => x >= 0);
+    return {
+      index: i,
+      course: s.course,
+      title: c.title,
+      subtitle: c.subtitle,
+      why: s.why,
+      href: routes.course(s.course),
+      draft: s.draft,
+      hours,
+      modules: s.tree.modules.map((m) => ({ title: m.title, lessons: m.lessons.length })),
+      lessons,
+      keys: s.keys,
+      projects: s.tree.projects.length,
+      tests: s.tree.tests.length,
+      teaches: s.ledger.teaches.map((k) => concepts.get(k)?.name ?? k),
+      assumes: s.ledger.assumes,
+      strand: s.strand ?? strandList[0].id,
+      prereqSteps,
+      preview,
+      firstTest: s.tree.tests[0] ? { title: s.tree.tests[0].entry.data.title, href: s.tree.tests[0].href, questions: s.tree.tests[0].entry.data.questions.length } : null,
+      firstProject: s.tree.projects[0] ? { title: s.tree.projects[0].entry.data.title, href: s.tree.projects[0].href } : null,
+    };
+  }));
+  const totalHours = d.estimated_hours ?? Math.round(view.reduce((h, s) => h + s.hours, 0) * 10) / 10;
+  const totalLessons = view.reduce((n, s) => n + s.lessons.length, 0);
+  const entry = d.entry_assumes.map((k) => concepts.get(k)?.name ?? k);
+  return { pathway, d, steps: view, strands: strandList, totalHours, totalLessons, minutes, entry };
+}
+
+export type PathwayView = Awaited<ReturnType<typeof getPathwayView>>;
+
+/** JSON for data-steps (hrefs must already include the base path). */
+export function stepsJson(v: PathwayView, url: (p: string) => string) {
+  return JSON.stringify(
+    v.steps.map((s) => ({
+      course: s.course,
+      title: s.title,
+      href: url(s.href),
+      keys: s.keys,
+      lessons: s.lessons.map((l) => ({ key: l.key, title: l.title, href: url(l.href), meta: `Lesson ${l.number} · ${l.minutes} min${l.exercises ? ` · ${l.exercises} exercise${l.exercises > 1 ? 's' : ''}` : ''}` })),
+    })),
+  );
+}

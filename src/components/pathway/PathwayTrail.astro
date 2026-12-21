@@ -1,0 +1,79 @@
+---
+import type { PathwayView } from '../../lib/content';
+import { url } from '../../lib/url';
+import { plural } from '../../lib/roman';
+interface Props { v: PathwayView }
+const { v } = Astro.props;
+const { d, steps } = v;
+const zig = [0, -1, -1.6, -1, 0, 1, 1.6, 1];
+const practice = steps.map((s) => s.firstTest && { ...s.firstTest }).find(Boolean);
+let n = 0;
+---
+<div class="tr wrap">
+  <section class="tr-main" aria-label="Your trail">
+    <div class="tr-banner">
+      <div>
+        <p class="tr-banner__eyebrow">Pathway · {plural(steps.length, 'course')}</p>
+        <h1 class="tr-banner__title">{d.title}</h1>
+      </div>
+      <a class="tr-banner__btn" data-next-link href={url(steps[0]?.lessons[0]?.href ?? '/')}><span data-next-label>Start</span></a>
+    </div>
+    {steps.map((s) => (
+      <div class="tr-course" data-step={s.index}>
+        <a class="tr-course__head" href={url(s.href)}>
+          <span class="tr-course__n">Course {s.index + 1}</span>
+          <span class="tr-course__title">{s.title}</span>
+          <span class="tr-course__pct" data-step-pct="text">0%</span>
+        </a>
+        <ol class="tr-path">
+          {s.lessons.map((l) => {
+            const x = zig[n++ % zig.length];
+            return (
+              <li style={`--x:${x}`} data-lesson={l.key} class="tr-stop">
+                <a class="tr-node" href={url(l.href)} aria-label={l.title}>
+                  <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                  <svg class="i-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                </a>
+                <span class="tr-bubble"><strong>{l.title}</strong><span>{l.minutes} min{l.exercises ? ` · ${plural(l.exercises, 'exercise')}` : ''}</span></span>
+              </li>
+            );
+          })}
+          {s.firstTest && (
+            <li style={`--x:${zig[n++ % zig.length]}`} class="tr-stop tr-stop--flag">
+              <a class="tr-node tr-node--flag" href={url(s.firstTest.href)} aria-label={`Checkpoint: ${s.firstTest.title}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5" /></svg>
+              </a>
+              <span class="tr-flag-label">Checkpoint · {plural(s.firstTest.questions, 'question')}</span>
+            </li>
+          )}
+          {s.firstProject && (
+            <li style={`--x:${zig[n++ % zig.length]}`} class="tr-stop tr-stop--flag">
+              <a class="tr-node tr-node--project" href={url(s.firstProject.href)} aria-label={`Project: ${s.firstProject.title}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg>
+              </a>
+              <span class="tr-flag-label">Project · {s.firstProject.title}</span>
+            </li>
+          )}
+        </ol>
+      </div>
+    ))}
+  </section>
+  <aside class="tr-rail">
+    <div class="tr-card tr-goal" data-daily-goal data-goal="3">
+      <div class="tr-ring" role="img" aria-label="Lessons completed today"><span data-daily-text>0/3</span></div>
+      <div><p class="tr-card__title">Today's goal</p><p class="tr-card__sub" data-daily-note>3 lessons</p></div>
+    </div>
+    <div class="tr-card tr-streak">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-4 0-6z" /></svg>
+      <div><p class="tr-card__title"><span data-streak>0</span> day streak</p><p class="tr-card__sub">Finish a lesson each day to keep it.</p></div>
+    </div>
+    <div class="tr-card">
+      <p class="tr-card__title">Your pathway</p>
+      <ul class="tr-list">
+        {steps.map((s) => <li data-step={s.index}><a href={url(s.href)}>{s.index + 1} · {s.title.replace(/^Example:\s*/, '')}</a><span data-step-pct="text">0%</span></li>)}
+      </ul>
+    </div>
+    {practice && <a class="tr-practise" href={url(practice.href)}>Practise: {practice.title}</a>}
+  </aside>
+</div>

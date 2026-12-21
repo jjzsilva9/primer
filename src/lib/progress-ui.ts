@@ -42,3 +42,4 @@ document.querySelectorAll<HTMLButtonElement>('[data-reset-progress]').forEach((b
 window.addEventListener(PROGRESS_EVENT, render);
 window.addEventListener('storage', render);
 render();
+import './pathway-state';

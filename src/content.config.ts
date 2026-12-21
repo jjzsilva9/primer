@@ -66,9 +66,15 @@ const pathways = defineCollection({
           course: kebab,
           /** One line: why this course comes at this point in the pathway. */
           why: z.string(),
+          /** Optional strand id (see `strands`), e.g. maths / code / interviews. Drawn as a line on the Metro theme. */
+          strand: kebab.optional(),
         }),
       )
       .min(1),
+    /** Optional parallel strands of the pathway (e.g. maths, code, interviews). */
+    strands: z
+      .array(z.object({ id: kebab, name: z.string(), color: z.string().optional() }))
+      .default([]),
     sources: z.array(source).default([]),
   }),
 });

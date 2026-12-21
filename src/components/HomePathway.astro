@@ -1,0 +1,23 @@
+---
+// One pathway row on the home page and /pathways/ (shared structure, themed by CSS).
+import Progress from './Progress.astro';
+import { getPathwayView, stepsJson } from '../lib/content';
+import { routes } from '../lib/slugs.mjs';
+import { url } from '../lib/url';
+import { plural, hrs } from '../lib/roman';
+interface Props { id: string }
+const v = await getPathwayView(Astro.props.id);
+---
+<article class="home-path" data-pathway-root data-steps={stepsJson(v, url)} data-title={v.d.title}>
+  <div>
+    <h3><a href={url(routes.pathway(v.pathway.id))}>{v.d.title}</a></h3>
+    <p class="home-path__meta">{plural(v.steps.length, 'course')} · {plural(v.totalLessons, 'lesson')} · about {hrs(v.totalHours)} · {v.d.level}</p>
+    <ol class="home-path__steps">
+      {v.steps.map((s) => <li data-step={s.index}>{s.draft ? <span>{s.title}</span> : <a href={url(s.href)}>{s.title}</a>}</li>)}
+    </ol>
+  </div>
+  <div class="home-path__side">
+    <Progress keys={v.steps.flatMap((s) => s.keys)} label={`${v.d.title} progress`} />
+    <a class="btn btn--sm" href={url(routes.pathway(v.pathway.id))}>Open pathway</a>
+  </div>
+</article>

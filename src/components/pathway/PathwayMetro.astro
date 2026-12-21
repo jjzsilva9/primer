@@ -1,0 +1,69 @@
+---
+import type { PathwayView } from '../../lib/content';
+import { metroLayout } from '../../lib/metro';
+import { url } from '../../lib/url';
+import { plural, hrs } from '../../lib/roman';
+interface Props { v: PathwayView }
+const { v } = Astro.props;
+const { d, steps, strands } = v;
+const ms = steps.map((s) => ({ index: s.index, title: s.title, hours: s.hours, strand: s.strand, prereqSteps: s.prereqSteps, lessons: s.lessons.length, draft: s.draft }));
+const maps = [metroLayout(ms, strands, false), metroLayout(ms, strands, true)];
+const usedStrands = strands.filter((s) => steps.some((x) => x.strand === s.id));
+const interchanges = maps[0].stations.filter((s) => s.interchange);
+const label = `Route map. ${usedStrands.map((s) => `${s.name} line: ${steps.filter((x) => x.strand === s.id).map((x) => x.title).join(', ')}`).join('. ')}.`;
+---
+<div class="mt wrap">
+  <header class="mt-head">
+    <h1 class="mt-title">{d.title}</h1>
+    <dl class="mt-stats">
+      <div><dt>courses</dt><dd>{steps.length}</dd></div>
+      <div><dt>total</dt><dd>{hrs(v.totalHours)}</dd></div>
+      <div><dt>travelled</dt><dd><span data-pct>0</span>%</dd></div>
+    </dl>
+  </header>
+  {maps.map((m) => (
+    <div class={`mt-map ${m.vertical ? 'mt-map--v' : 'mt-map--h'}`} role="img" aria-label={label}>
+      <svg viewBox={`0 0 ${m.width} ${m.height}`} width={m.width} height={m.height} style={m.vertical ? undefined : `width:100%;max-width:${Math.round(m.width * 1.3)}px;height:auto`} aria-hidden="true">
+        {m.paths.map((p) => <path d={p.d} stroke={p.color} class={p.branch ? 'mt-line mt-line--branch' : 'mt-line'} />)}
+        {m.stations.map((s) => (
+          <a href={url(steps[s.index].href)} class="mt-station" data-step={s.index} style={`--line:${s.color}`}>
+            {s.interchange
+              ? <rect class="mt-dot mt-dot--x" x={m.vertical ? s.x - 15 : s.x - 22} y={m.vertical ? s.y - 22 : s.y - 15} width={m.vertical ? 30 : 44} height={m.vertical ? 44 : 30} rx="15" />
+              : <circle class="mt-dot" cx={s.x} cy={s.y} r="12" />}
+            <circle class="mt-here-ring" cx={s.x} cy={s.y} r="22" />
+            <g class="mt-here" transform={m.vertical ? `translate(${m.labelX} ${s.y - 42})` : `translate(${s.x} ${s.y - 56})`}>
+              <rect x={m.vertical ? 0 : -48} y="0" width="96" height="24" />
+              <text x={m.vertical ? 48 : 0} y="16.5" text-anchor="middle">You are here</text>
+            </g>
+            <text class="mt-name" x={m.vertical ? m.labelX : s.x} y={m.vertical ? s.y + 5 : s.y + 44} text-anchor={m.vertical ? 'start' : 'middle'}>
+              {s.lines.map((ln, i) => <tspan x={m.vertical ? m.labelX : s.x} dy={i === 0 ? 0 : 20}>{ln}</tspan>)}
+            </text>
+            <text class="mt-sub" x={m.vertical ? m.labelX : s.x} y={(m.vertical ? s.y + 5 : s.y + 44) + s.lines.length * 20} text-anchor={m.vertical ? 'start' : 'middle'}>
+              {s.draft ? 'planned' : `${hrs(s.hours)}${s.interchange ? ' · interchange' : ''}`}
+            </text>
+          </a>
+        ))}
+      </svg>
+    </div>
+  ))}
+  <section class="mt-info">
+    <div>
+      <p class="label">Next stop</p>
+      <p class="mt-next" data-next="title">{steps[0]?.lessons[0]?.title}</p>
+      <p class="muted" data-next="meta"></p>
+      <a class="btn btn--primary" data-next-link href={url(steps[0]?.lessons[0]?.href ?? '/')}>Continue →</a>
+    </div>
+    <div>
+      <p class="label">Lines</p>
+      <ul class="mt-legend">
+        {usedStrands.map((s) => <li><span style={`background:${s.color}`}></span>{s.name} · {plural(steps.filter((x) => x.strand === s.id).length, 'course')}</li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="label">{interchanges.length ? 'Interchange' : 'Route'}</p>
+      {interchanges.length
+        ? interchanges.map((s) => <p class="mt-note">{steps[s.index].title.replace(/^Example:\s*/, '')} needs {[...new Set(steps[s.index].prereqSteps.map((i) => strands.find((x) => x.id === steps[i].strand)?.name))].join(' and ')}.</p>)
+        : <p class="mt-note">{d.goal}</p>}
+    </div>
+  </section>
+</div>

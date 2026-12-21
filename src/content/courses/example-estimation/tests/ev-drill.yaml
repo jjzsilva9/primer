@@ -1,0 +1,19 @@
+title: Expected-value drill
+description: Three questions, three minutes. Answer in your head.
+order: 1
+duration_minutes: 3
+pass_mark: 66
+questions:
+  - type: numeric
+    prompt: Expected sum of three fair dice?
+    answer: 10.5
+    explanation: Each die contributes $3.5$, so $3 \times 3.5 = 10.5$.
+  - type: numeric
+    prompt: Expected number of heads in 40 fair coin flips?
+    answer: 20
+    explanation: $40 \times \tfrac12$.
+  - type: mcq
+    prompt: Which shortcut gives $\mathbb{E}[\text{sum of two dice}] = 7$ fastest?
+    options: [Symmetry, Inclusion–exclusion, Bayes' rule]
+    answer: 0
+    explanation: The distribution of the sum is symmetric about 7.

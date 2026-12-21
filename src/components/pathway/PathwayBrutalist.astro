@@ -1,0 +1,40 @@
+---
+import type { PathwayView } from '../../lib/content';
+import { url } from '../../lib/url';
+import { plural, hrs } from '../../lib/roman';
+interface Props { v: PathwayView }
+const { v } = Astro.props;
+const { d, steps } = v;
+---
+<div class="br wrap">
+  <header class="br-head">
+    <p class="br-tag">Pathway</p>
+    <h1 class="br-title">{d.title}</h1>
+    <div class="br-stats">
+      <div><strong>{steps.length}</strong>courses</div>
+      <div><strong>{hrs(v.totalHours)}</strong>total</div>
+      <div><strong><span data-pct>0</span>%</strong>done</div>
+    </div>
+  </header>
+  <a class="br-next" data-next-link href={url(steps[0]?.lessons[0]?.href ?? '/')}>
+    <span class="br-next__label"><span data-next-label>Start</span> →</span>
+    <span class="br-next__title" data-next="title">{steps[0]?.lessons[0]?.title}</span>
+    <span class="br-next__meta" data-next="meta"></span>
+  </a>
+  <ol class="br-tickets">
+    {steps.map((s) => (
+      <li class="br-ticket" data-step={s.index}>
+        <a href={url(s.href)}>
+          <span class="br-ticket__n">{String(s.index + 1).padStart(2, '0')}</span>
+          <span class="br-ticket__body">
+            <span class="br-ticket__title">{s.title}</span>
+            <span class="br-ticket__why">{s.why}</span>
+            <span class="br-ticket__meta">{plural(s.lessons.length, 'lesson')} · {hrs(s.hours)}{s.firstProject ? ' · project' : ''}{s.firstTest ? ' · test' : ''}</span>
+            <span class="br-ticket__bar" data-step-pct><span></span></span>
+          </span>
+          <span class="br-sticker"><span class="s-done">Done</span><span class="s-cur">Now</span><span class="s-todo">Next up</span></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
