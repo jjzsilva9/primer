@@ -4,7 +4,7 @@ import { parseNumeric, numericCorrect } from '../lib/numeric';
 
 export type TestQuestion =
   | { type: 'mcq'; promptHtml: string; optionsHtml: string[]; answer: number[]; multi: boolean; explanationHtml: string; points: number }
-  | { type: 'numeric'; promptHtml: string; answer: number; tolerance?: number; tolerancePct?: number; unit?: string; explanationHtml: string; points: number };
+  | { type: 'numeric'; promptHtml: string; answer: number; tolerance?: number; tolerancePct?: number; unit?: string; displayAnswer?: string; explanationHtml: string; points: number };
 
 interface Props {
   testId: string;
@@ -156,7 +156,7 @@ export default function MockTest(p: Props) {
                   </ul>
                 ) : (
                   <p className="review__num">
-                    Your answer: <strong>{answered(a) ? (a as string) : '—'}</strong> · Correct: <strong>{rq.answer}{rq.unit ? ` ${rq.unit}` : ''}</strong>
+                    Your answer: <strong>{answered(a) ? (a as string) : '—'}</strong> · Correct: <strong>{rq.displayAnswer ?? rq.answer}{rq.unit ? ` ${rq.unit}` : ''}</strong>
                     {(rq.tolerance || rq.tolerancePct) && <span className="muted"> (±{rq.tolerancePct ? `${rq.tolerancePct}%` : rq.tolerance})</span>}
                   </p>
                 )}

@@ -24,7 +24,7 @@ const continueList = flat.map((l) => [l.key, url(l.href)]);
       <div class="meta">
         <span class={`pill pill--${d.level}`}>{d.level}</span>
         <span>{modules.length} modules · {flat.length} lessons</span>
-        <span>{d.estimated_hours ? `≈ ${d.estimated_hours} hours` : `≈ ${minutes} minutes of reading`}</span>
+        <span>{d.estimated_hours ? `≈ ${d.estimated_hours} hour${d.estimated_hours === 1 ? '' : 's'}` : `≈ ${minutes} minutes of reading`}</span>
         {projects.length > 0 && <span>{projects.length} project{projects.length > 1 ? 's' : ''}</span>}
         {tests.length > 0 && <span>{tests.length} mock test{tests.length > 1 ? 's' : ''}</span>}
       </div>

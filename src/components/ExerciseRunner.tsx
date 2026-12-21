@@ -77,6 +77,7 @@ export default function ExerciseRunner(p: Props) {
           ? `Couldn't load the Python runtime (Pyodide) from ${new URL(p.indexURL).host}. Check your connection or any content blockers, then try again.`
           : msg,
       );
+      setResult(null);
       setPhase('error');
       warmed.current = false;
     } finally {

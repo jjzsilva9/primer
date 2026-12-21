@@ -37,7 +37,7 @@ const d = p.entry.data;
           {d.skills.map((s) => <span>#{s}</span>)}
         </div>
         <p class="lede muted" style="font-size:1.1rem">{d.summary}</p>
-        <Progress keys={p.exerciseIds.map((id) => `ex:${id}`)} label="Project progress" format="count" />
+        <div style="margin:20px 0 28px"><Progress keys={p.exerciseIds.map((id) => `ex:${id}`)} label="Project progress" format="count" /></div>
         <div class="prose project-body">
           <Content components={mdxComponents} />
         </div>

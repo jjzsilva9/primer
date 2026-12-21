@@ -128,6 +128,8 @@ const numeric = z.object({
   /** Relative tolerance in percent, e.g. 1 means within 1%. */
   tolerance_pct: z.number().nonnegative().optional(),
   unit: z.string().optional(),
+  /** How to show the correct answer in the review, e.g. "1/6" (defaults to `answer`). */
+  display_answer: z.string().optional(),
   explanation: z.string().optional(),
   points: z.number().positive().default(1),
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
 import { EditorState, Prec } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
@@ -39,6 +39,7 @@ interface Props {
 export default function CodeEditor({ value, onChange, onRun, readOnly = false, label }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const [mounted, setMounted] = useState(false);
   const runRef = useRef(onRun);
   const changeRef = useRef(onChange);
   runRef.current = onRun;
@@ -77,6 +78,9 @@ export default function CodeEditor({ value, onChange, onRun, readOnly = false, l
       }),
     });
     view.current = v;
+    setMounted(true);
+    // Re-measure once web fonts are ready so gutters line up.
+    document.fonts?.ready.then(() => view.current?.requestMeasure());
     return () => v.destroy();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -89,5 +93,10 @@ export default function CodeEditor({ value, onChange, onRun, readOnly = false, l
     }
   }, [value]);
 
-  return <div className="code-editor" ref={host} />;
+  return (
+    <div className="code-editor" ref={host}>
+      {/* Static preview shown before hydration (and without JavaScript). */}
+      {!mounted && <pre className="code-editor__fallback">{value}</pre>}
+    </div>
+  );
 }
