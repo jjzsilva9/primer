@@ -1,0 +1,29 @@
+---
+// <Exercise id="exercise-id" /> — embeds src/content/courses/*/exercises/<id>.yaml
+import { getEntry } from 'astro:content';
+import ExerciseRunner from './ExerciseRunner';
+import { md } from '../lib/markdown';
+import site from '../../site.config.mjs';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const ex = await getEntry('exercises', id);
+if (!ex) throw new Error(`<Exercise id="${id}">: no exercise file named ${id}.yaml in any course's exercises/ folder`);
+const d = ex.data;
+---
+<div class="exercise-slot" data-done-key={`ex:${id}`}>
+  <ExerciseRunner
+    client:visible
+    id={id}
+    title={d.title}
+    difficulty={d.difficulty}
+    promptHtml={md(d.prompt)}
+    starter={d.starter}
+    solution={d.solution}
+    tests={d.tests}
+    hintsHtml={d.hints.map((h) => md(h))}
+    packages={d.packages}
+    indexURL={site.pyodideIndexUrl}
+    timeoutSeconds={site.exerciseTimeoutSeconds}
+  />
+</div>

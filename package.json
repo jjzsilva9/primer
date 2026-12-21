@@ -1,0 +1,44 @@
+{
+  "name": "primer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Primer: a static, Quantt-style course website framework plus a Claude Code skill that generates course content.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:content": "astro sync && node scripts/check-content.mjs",
+    "check:exercises": "node scripts/check-exercises.mjs",
+    "check": "npm run check:content && npm run check:exercises && npm run build"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/react": "^4.4.2",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
+    "astro": "^5.18.2",
+    "codemirror": "^6.0.2",
+    "katex": "^0.19.1",
+    "marked": "^18.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.2.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

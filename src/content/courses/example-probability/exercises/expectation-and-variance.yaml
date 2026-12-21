@@ -1,0 +1,66 @@
+title: Expectation and variance of a discrete distribution
+difficulty: easy
+prompt: |
+  Write two functions for a discrete random variable described by a list of
+  `values` and a matching list of `probs` (which sum to 1):
+
+  - `expectation(values, probs)` returns $\mathbb{E}[X] = \sum_i x_i p_i$
+  - `variance(values, probs)` returns $\operatorname{Var}(X) = \sum_i p_i (x_i - \mu)^2$
+
+  Use plain Python — no imports needed.
+starter: |
+  def expectation(values, probs):
+      # Return the probability-weighted average of values
+      pass
+
+
+  def variance(values, probs):
+      # Hint: you can call expectation() inside this function
+      pass
+
+
+  # Try it on a fair die:
+  die = [1, 2, 3, 4, 5, 6]
+  print(expectation(die, [1/6] * 6))
+solution: |
+  def expectation(values, probs):
+      return sum(x * p for x, p in zip(values, probs))
+
+
+  def variance(values, probs):
+      mu = expectation(values, probs)
+      return sum(p * (x - mu) ** 2 for x, p in zip(values, probs))
+
+
+  die = [1, 2, 3, 4, 5, 6]
+  print(expectation(die, [1/6] * 6))
+tests:
+  - name: expectation of a fair die is 3.5
+    code: |
+      import math
+      assert math.isclose(expectation([1, 2, 3, 4, 5, 6], [1/6] * 6), 3.5), "expected 3.5"
+  - name: expectation of a biased coin (1 w.p. 0.3)
+    code: |
+      import math
+      got = expectation([0, 1], [0.7, 0.3])
+      assert math.isclose(got, 0.3), f"expected 0.3, got {got}"
+  - name: variance of a fair die is 35/12
+    code: |
+      import math
+      got = variance([1, 2, 3, 4, 5, 6], [1/6] * 6)
+      assert got is not None and math.isclose(got, 35 / 12), f"expected {35/12:.4f}, got {got}"
+  - name: variance of a constant is zero
+    code: |
+      import math
+      assert math.isclose(variance([5], [1.0]), 0.0, abs_tol=1e-12)
+  - name: handles an asymmetric distribution
+    hidden: true
+    code: |
+      import math
+      v, p = [-2, 0, 10], [0.5, 0.3, 0.2]
+      assert math.isclose(expectation(v, p), 1.0)
+      assert math.isclose(variance(v, p), 0.5 * 9 + 0.3 * 1 + 0.2 * 81)
+hints:
+  - "`zip(values, probs)` lets you loop over each value together with its probability."
+  - "Expectation is `sum(x * p for x, p in zip(values, probs))`."
+  - "For variance, compute `mu = expectation(values, probs)` first, then sum `p * (x - mu) ** 2`."

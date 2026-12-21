@@ -1,0 +1,30 @@
+terms:
+  - term: Sample space
+    definition: The set $\Omega$ of all possible outcomes of a random experiment.
+    see_also: [Event]
+  - term: Event
+    definition: A subset $A \subseteq \Omega$ of the sample space — a collection of outcomes we care about.
+    see_also: [Sample space, Probability]
+  - term: Probability
+    definition: >-
+      A function $P$ assigning each event a number in $[0, 1]$, with $P(\Omega) = 1$
+      and $P(A \cup B) = P(A) + P(B)$ whenever $A$ and $B$ are disjoint.
+  - term: Expectation
+    definition: >-
+      The probability-weighted average of a random variable,
+      $\mathbb{E}[X] = \sum_x x\,P(X = x)$ in the discrete case.
+    see_also: [Variance]
+  - term: Variance
+    definition: >-
+      The expected squared distance from the mean,
+      $\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big]$.
+    see_also: [Expectation, Standard deviation]
+  - term: Standard deviation
+    definition: The square root of the variance; it has the same units as $X$.
+  - term: Monte Carlo method
+    definition: >-
+      Estimating a quantity by simulating many random samples and averaging.
+      The error typically shrinks like $1/\sqrt{n}$.
+    see_also: [Law of large numbers]
+  - term: Law of large numbers
+    definition: The sample average of independent, identically distributed draws converges to the true expectation as the number of draws grows.

@@ -1,0 +1,42 @@
+---
+// <Quiz> for MDX lessons. One question per <Quiz>.
+//   <Quiz
+//     question="What is $P(A \cup B)$ if A and B are disjoint?"
+//     options={["$P(A)P(B)$", "$P(A) + P(B)$", "$1 - P(A)$"]}
+//     answer={1}                      // index, or [0, 2] for select-all-that-apply
+//     explanation="Disjoint events can't both happen, so..."
+//   />
+import QuizCard from './QuizCard';
+import { md, mdInline } from '../lib/markdown';
+
+interface Props {
+  question: string;
+  options: string[];
+  answer: number | number[];
+  explanation?: string;
+  /** Stable id for progress tracking. Defaults to a hash of the question. */
+  id?: string;
+  /** Force checkbox UI even with one correct answer. */
+  multi?: boolean;
+}
+const { question, options, answer, explanation = '', id, multi } = Astro.props;
+const where = `<Quiz question="${String(question).slice(0, 60)}…">`;
+if (typeof question !== 'string' || !question.trim()) throw new Error(`${where}: "question" must be a non-empty string`);
+if (!Array.isArray(options) || options.length < 2) throw new Error(`${where}: "options" must be an array of at least 2 strings`);
+const ans = Array.isArray(answer) ? answer : [answer];
+if (!ans.length || ans.some((a) => !Number.isInteger(a) || a < 0 || a >= options.length))
+  throw new Error(`${where}: "answer" must be an index (or list of indices) between 0 and ${options.length - 1}`);
+
+let h = 5381;
+for (const c of question) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+const quizId = id ?? 'q' + (h >>> 0).toString(36);
+---
+<QuizCard
+  client:visible
+  id={quizId}
+  questionHtml={md(question)}
+  optionsHtml={options.map((o) => mdInline(o))}
+  answer={ans}
+  multi={multi ?? Array.isArray(answer)}
+  explanationHtml={md(explanation)}
+/>

@@ -1,0 +1,138 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Progress from '../../../components/Progress.astro';
+import Check from '../../../components/Check.astro';
+import { getCourses, getCourseTree } from '../../../lib/content';
+import { routes } from '../../../lib/slugs.mjs';
+import { url } from '../../../lib/url';
+import { mdInline } from '../../../lib/markdown';
+
+export async function getStaticPaths() {
+  return (await getCourses()).map((c) => ({ params: { course: c.id } }));
+}
+const { course: courseId } = Astro.params;
+const { course, modules, flat, projects, tests, glossary, minutes } = await getCourseTree(courseId!);
+const d = course.data;
+const continueList = flat.map((l) => [l.key, url(l.href)]);
+---
+<Base title={d.title} description={d.description}>
+  <section class="course-hero" style={d.accent ? `--c:${d.accent}` : undefined}>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/')}>Courses</a><span>/</span></nav>
+      <h1 class="display">{d.title}</h1>
+      <p class="lede" set:html={mdInline(d.description)} />
+      <div class="meta">
+        <span class={`pill pill--${d.level}`}>{d.level}</span>
+        <span>{modules.length} modules · {flat.length} lessons</span>
+        <span>{d.estimated_hours ? `≈ ${d.estimated_hours} hours` : `≈ ${minutes} minutes of reading`}</span>
+        {projects.length > 0 && <span>{projects.length} project{projects.length > 1 ? 's' : ''}</span>}
+        {tests.length > 0 && <span>{tests.length} mock test{tests.length > 1 ? 's' : ''}</span>}
+      </div>
+      <Progress keys={flat.map((l) => l.key)} label="Course progress" />
+      {flat[0] && <a class="btn btn--primary btn--lg" id="continue" href={url(flat[0].href)} data-list={JSON.stringify(continueList)}>Start course →</a>}
+    </div>
+  </section>
+
+  <div class="wrap course-layout">
+    <div>
+      {modules.map((m, i) => (
+        <section class="module" id={m.slug}>
+          <div class="module__head">
+            <span class="module__num">{String(i + 1).padStart(2, '0')}</span>
+            <h2>{m.title}</h2>
+            {m.description && <p>{m.description}</p>}
+          </div>
+          <Progress keys={m.lessons.map((l) => l.key)} label={`${m.title} progress`} format="count" />
+          <ol class="lesson-list">
+            {m.lessons.map((l) => (
+              <li>
+                <a class="lesson-row" href={url(l.href)} data-done-key={l.key}>
+                  <Check />
+                  <span>
+                    <strong>{l.entry.data.title}</strong>
+                    {l.entry.data.summary && <span class="muted">{l.entry.data.summary}</span>}
+                  </span>
+                  <span class="muted small">{l.entry.data.minutes} min{l.exerciseIds.length > 0 ? ' · code' : ''}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+
+    <aside>
+      {projects.length > 0 && (
+        <div class="side-card">
+          <h3>Projects</h3>
+          <ul>
+            {projects.map((p) => (
+              <li>
+                <a href={url(p.href)}>{p.entry.data.title}</a>
+                <span class="muted small">{p.entry.data.summary}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="small" style="margin:12px 0 0"><a href={url(routes.projects(courseId!))}>All projects →</a></p>
+        </div>
+      )}
+      {tests.length > 0 && (
+        <div class="side-card">
+          <h3>Mock tests</h3>
+          <ul>
+            {tests.map((t) => (
+              <li>
+                <a href={url(t.href)}>{t.entry.data.title}</a>
+                <span class="muted small">{t.entry.data.questions.length} questions · {t.entry.data.duration_minutes} min · <span data-test-best={t.id}>Not attempted</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {glossary && (
+        <div class="side-card">
+          <h3>Reference</h3>
+          <ul><li><a href={url(routes.glossary(courseId!))}>Glossary</a> <span class="muted small">{glossary.data.terms.length} terms</span></li></ul>
+        </div>
+      )}
+      {d.prerequisites.length > 0 && (
+        <div class="side-card">
+          <h3>Prerequisites</h3>
+          <ul>{d.prerequisites.map((p) => <li class="small" set:html={mdInline(p)} />)}</ul>
+        </div>
+      )}
+      {d.sources.length > 0 && (
+        <div class="side-card">
+          <h3>Further reading</h3>
+          <ul>
+            {d.sources.map((s) => (
+              <li>
+                <span class="source-kind">{s.kind}</span>
+                {s.url ? <a href={s.url} rel="noopener">{s.title}</a> : <strong>{s.title}</strong>}
+                {s.author && <span class="muted small">{s.author}</span>}
+                {s.note && <span class="muted small">{s.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import { load, PROGRESS_EVENT } from '../../../lib/progress';
+  const a = document.getElementById('continue') as HTMLAnchorElement | null;
+  function update() {
+    if (!a) return;
+    const list: [string, string][] = JSON.parse(a.dataset.list ?? '[]');
+    const done = load().done;
+    const started = list.some(([k]) => done[k]);
+    const next = list.find(([k]) => !done[k]);
+    if (!started) return;
+    if (next) { a.href = next[1]; a.textContent = 'Continue where you left off →'; }
+    else { a.textContent = 'Course complete — review from the start'; a.href = list[0][1]; }
+  }
+  update();
+  window.addEventListener(PROGRESS_EVENT, update);
+</script>

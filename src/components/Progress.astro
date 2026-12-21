@@ -1,0 +1,9 @@
+---
+// Progress bar filled client-side from localStorage (see src/lib/progress-ui.ts).
+interface Props { keys: string[]; label?: string; format?: 'pct' | 'count' }
+const { keys, label = 'Progress', format = 'pct' } = Astro.props;
+---
+<div class="progress" data-progress data-keys={keys.join(',')} data-format={format} role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <span class="progress__track"><span class="progress__fill"></span></span>
+  <span data-progress-label>{format === 'count' ? `0/${keys.length}` : '0%'}</span>
+</div>

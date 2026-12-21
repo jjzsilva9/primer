@@ -1,0 +1,58 @@
+---
+title: Expectation and variance
+order: 2
+minutes: 8
+summary: The long-run average of a random variable, and how spread out it is.
+objectives:
+  - Compute $\mathbb{E}[X]$ and $\operatorname{Var}(X)$ for a discrete random variable
+  - Implement both in Python and check them with tests
+---
+
+A *random variable* $X$ assigns a number to each outcome. For a fair die, $X$ is
+simply the face shown. Its **expectation** is the probability-weighted average:
+
+$$
+\mathbb{E}[X] = \sum_x x \, P(X = x).
+$$
+
+For the die, $\mathbb{E}[X] = \tfrac{1}{6}(1 + 2 + \dots + 6) = 3.5$ — a value the die
+can never actually show, but the average you'd see over many rolls.
+
+## Measuring spread
+
+Two variables can share a mean yet behave very differently. The **variance**
+measures the typical squared distance from the mean:
+
+$$
+\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}[X^2] - \mu^2,
+\qquad \mu = \mathbb{E}[X].
+$$
+
+**Worked example.** For the die, $\mathbb{E}[X^2] = \tfrac{1}{6}(1 + 4 + 9 + 16 + 25 + 36) = \tfrac{91}{6}$,
+so $\operatorname{Var}(X) = \tfrac{91}{6} - 3.5^2 = \tfrac{35}{12} \approx 2.92$.
+The standard deviation $\sigma = \sqrt{\operatorname{Var}(X)} \approx 1.71$ is back in the
+units of $X$.
+
+<Callout type="insight">
+Expectation is *linear*: $\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y]$ always,
+even when $X$ and $Y$ are dependent. Variance is not: $\operatorname{Var}(aX) = a^2 \operatorname{Var}(X)$.
+</Callout>
+
+<Quiz
+  question="Let $X$ be a fair die roll. Which statements are true? (Select all that apply.)"
+  options={[
+    "$\\mathbb{E}[2X] = 7$",
+    "$\\operatorname{Var}(2X) = 2\\operatorname{Var}(X)$",
+    "$\\mathbb{E}[X + 1] = 4.5$",
+    "$\\operatorname{Var}(X + 1) = \\operatorname{Var}(X)$"
+  ]}
+  answer={[0, 2, 3]}
+  explanation="Linearity gives $\mathbb{E}[2X] = 7$ and $\mathbb{E}[X+1] = 4.5$. Shifting doesn't change spread, so $\operatorname{Var}(X+1) = \operatorname{Var}(X)$. Scaling by 2 multiplies variance by $2^2 = 4$, not 2."
+/>
+
+## Your turn
+
+Turn the formulas into code. The tests run automatically when you press **Run**
+(or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
+
+<Exercise id="expectation-and-variance" />

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found">
+  <div class="wrap page-head" style="max-width:700px; padding-top:80px">
+    <span class="eyebrow">404</span>
+    <h1 class="display">This page isn't in the syllabus.</h1>
+    <p class="lede">The link may be out of date, or the course may have been reorganised.</p>
+    <p><a class="btn btn--primary" href={url('/')}>Back to all courses</a></p>
+  </div>
+</Base>

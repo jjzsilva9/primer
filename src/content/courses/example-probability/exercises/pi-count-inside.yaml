@@ -1,0 +1,38 @@
+title: Count points inside the quarter circle
+difficulty: easy
+prompt: |
+  Given NumPy arrays `x` and `y` of coordinates in $[0, 1)$, write
+  `count_inside(x, y)` returning how many points satisfy $x^2 + y^2 \le 1$
+  (as a Python `int`).
+starter: |
+  import numpy as np
+
+
+  def count_inside(x, y):
+      # Build a boolean mask, then count the True values
+      return 0
+solution: |
+  import numpy as np
+
+
+  def count_inside(x, y):
+      return int(np.count_nonzero(x**2 + y**2 <= 1))
+tests:
+  - name: simple points
+    code: |
+      import numpy as np
+      x = np.array([0.0, 0.5, 0.9, 0.99])
+      y = np.array([0.0, 0.5, 0.9, 0.01])
+      got = count_inside(x, y)
+      assert got == 3, f"expected 3, got {got}"
+  - name: boundary counts as inside
+    code: |
+      import numpy as np
+      assert count_inside(np.array([1.0, 0.6]), np.array([0.0, 0.8])) == 2
+  - name: returns an int
+    code: |
+      import numpy as np
+      assert isinstance(count_inside(np.array([0.1]), np.array([0.1])), int)
+hints:
+  - "`x**2 + y**2 <= 1` gives a boolean array."
+  - "`np.count_nonzero(mask)` counts the `True` values; wrap it in `int(...)`."

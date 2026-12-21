@@ -1,0 +1,35 @@
+title: Probability sprint
+description: Five quick questions in five minutes — multiple choice and numeric answers.
+order: 1
+duration_minutes: 5
+pass_mark: 60
+shuffle: false
+questions:
+  - type: mcq
+    prompt: Events $A$ and $B$ are disjoint with $P(A) = 0.2$ and $P(B) = 0.5$. What is $P(A \cup B)$?
+    options: ["$0.1$", "$0.6$", "$0.7$", "$1.0$"]
+    answer: 2
+    explanation: Disjoint events add, $0.2 + 0.5 = 0.7$.
+  - type: numeric
+    prompt: Two fair dice are rolled. What is the probability that the sum is 7? (Give a decimal or a fraction.)
+    answer: 0.1666667
+    tolerance: 0.001
+    explanation: Six of the 36 equally likely pairs sum to 7, so $6/36 = 1/6$.
+  - type: numeric
+    prompt: What is the expected value of a single fair six-sided die roll?
+    answer: 3.5
+    explanation: $\tfrac{1}{6}(1 + 2 + \dots + 6) = 21/6 = 3.5$.
+  - type: mcq
+    prompt: Which of these always hold for random variables $X, Y$ and a constant $a$? (Select all that apply.)
+    options:
+      - "$\\mathbb{E}[X + Y] = \\mathbb{E}[X] + \\mathbb{E}[Y]$"
+      - "$\\operatorname{Var}(aX) = a \\operatorname{Var}(X)$"
+      - "$\\operatorname{Var}(X + a) = \\operatorname{Var}(X)$"
+    answer: [0, 2]
+    explanation: Expectation is linear even for dependent variables; shifting leaves variance unchanged; scaling multiplies variance by $a^2$.
+  - type: numeric
+    prompt: The variance of a fair die roll is $35/12$. Give it to 2 decimal places.
+    answer: 2.9166667
+    tolerance_pct: 0.5
+    points: 2
+    explanation: $\mathbb{E}[X^2] - \mathbb{E}[X]^2 = 91/6 - 49/4 = 35/12 \approx 2.92$.

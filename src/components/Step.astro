@@ -1,0 +1,10 @@
+---
+// <Step title="..."> for project pages. Steps are numbered automatically.
+interface Props { title: string }
+const { title } = Astro.props;
+const anchor = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+---
+<section class="step" id={`step-${anchor}`}>
+  <h2 class="step__title"><span class="step__n" aria-hidden="true"></span>{title}</h2>
+  <div class="step__body"><slot /></div>
+</section>

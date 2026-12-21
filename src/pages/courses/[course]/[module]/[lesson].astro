@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import CourseSidebar from '../../../../components/CourseSidebar.astro';
+import Check from '../../../../components/Check.astro';
+import { mdxComponents } from '../../../../components/mdx';
+import { getCourses, getCourseTree } from '../../../../lib/content';
+import { routes } from '../../../../lib/slugs.mjs';
+import { url } from '../../../../lib/url';
+import { mdInline } from '../../../../lib/markdown';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const c of await getCourses()) {
+    const tree = await getCourseTree(c.id);
+    tree.flat.forEach((l, i) => {
+      paths.push({
+        params: { course: c.id, module: l.module, lesson: l.slug },
+        props: { tree, index: i },
+      });
+    });
+  }
+  return paths;
+}
+
+const { tree, index } = Astro.props;
+const lesson = tree.flat[index];
+const prev = tree.flat[index - 1];
+const next = tree.flat[index + 1];
+const { Content } = await render(lesson.entry);
+const d = lesson.entry.data;
+---
+<Base title={`${d.title} — ${tree.course.data.title}`} description={d.summary ?? d.objectives[0]}>
+  <div class="lesson-layout">
+    <CourseSidebar tree={tree} current={lesson.href} />
+    <div class="lesson-main">
+      <article class="lesson-article">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url(routes.course(tree.course.id))}>{tree.course.data.title}</a><span>/</span>
+          <a href={url(routes.course(tree.course.id) + '#' + lesson.module)}>{lesson.moduleTitle}</a>
+        </nav>
+        <h1 class="lesson-title display">{d.title}</h1>
+        <div class="meta">
+          <span>{d.minutes} min</span>
+          <span>Lesson {index + 1} of {tree.flat.length}</span>
+          {lesson.exerciseIds.length > 0 && <span>{lesson.exerciseIds.length} coding exercise{lesson.exerciseIds.length > 1 ? 's' : ''}</span>}
+        </div>
+        <section class="objectives" aria-labelledby="obj">
+          <h2 id="obj">By the end of this lesson you can</h2>
+          <ul>{d.objectives.map((o) => <li set:html={mdInline(o)} />)}</ul>
+        </section>
+
+        <div class="prose">
+          <Content components={mdxComponents} />
+        </div>
+
+        <div class="lesson-complete" data-done-key={lesson.key} id="complete-box">
+          <p>
+            <span class="when-todo">Finished reading? Mark this lesson complete to track your progress.</span>
+            <span class="when-done">✓ Lesson complete</span>
+          </p>
+          <button class="btn btn--primary" type="button" id="complete-btn" data-key={lesson.key}>
+            <Check /> <span>Mark complete</span>
+          </button>
+        </div>
+
+        <nav class="pager" aria-label="Lesson navigation">
+          {prev && <a class="prev" href={url(prev.href)}><small>← Previous</small><strong>{prev.entry.data.title}</strong></a>}
+          {next
+            ? <a class="next" href={url(next.href)}><small>Next →</small><strong>{next.entry.data.title}</strong></a>
+            : <a class="next" href={url(routes.course(tree.course.id))}><small>Finished the last lesson</small><strong>Back to course overview</strong></a>}
+        </nav>
+      </article>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { isDone, markDone, unmark, PROGRESS_EVENT } from '../../../../lib/progress';
+  const btn = document.getElementById('complete-btn') as HTMLButtonElement;
+  const key = btn.dataset.key!;
+  const label = btn.querySelector('span:last-child')!;
+  const sync = () => {
+    const done = isDone(key);
+    label.textContent = done ? 'Completed — undo' : 'Mark complete';
+    btn.classList.toggle('btn--primary', !done);
+  };
+  btn.addEventListener('click', () => {
+    if (isDone(key)) unmark(key);
+    else {
+      markDone(key);
+      const next = document.querySelector<HTMLAnchorElement>('.pager .next');
+      next?.focus();
+    }
+  });
+  window.addEventListener(PROGRESS_EVENT, sync);
+  sync();
+</script>

@@ -1,0 +1,39 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import Progress from '../../../../components/Progress.astro';
+import { getCourses, getCourseTree } from '../../../../lib/content';
+import { routes } from '../../../../lib/slugs.mjs';
+import { url } from '../../../../lib/url';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const c of await getCourses()) {
+    const tree = await getCourseTree(c.id);
+    if (tree.projects.length) out.push({ params: { course: c.id }, props: { tree } });
+  }
+  return out;
+}
+const { tree } = Astro.props;
+---
+<Base title={`Projects — ${tree.course.data.title}`}>
+  <div class="wrap" style="max-width:900px">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={url(routes.course(tree.course.id))}>{tree.course.data.title}</a><span>/</span></nav>
+      <h1 class="display">Projects</h1>
+      <p class="lede">Multi-step builds that pull a module's ideas together. Each step has auto-graded code; a project is complete when every step passes.</p>
+    </header>
+    <div class="list-cards">
+      {tree.projects.map((p) => (
+        <a class="list-card" href={url(p.href)}>
+          <div>
+            <div class="meta"><span class={`pill pill--${p.entry.data.difficulty}`}>{p.entry.data.difficulty}</span><span>{p.entry.data.minutes} min</span><span>{p.exerciseIds.length} steps with code</span></div>
+            <h2 style="margin-top:8px">{p.entry.data.title}</h2>
+            <p>{p.entry.data.summary}</p>
+            {p.entry.data.skills.length > 0 && <div class="meta">{p.entry.data.skills.map((s) => <span>#{s}</span>)}</div>}
+          </div>
+          <Progress keys={p.exerciseIds.map((id) => `ex:${id}`)} label={`${p.entry.data.title} progress`} format="count" />
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

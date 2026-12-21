@@ -1,0 +1,29 @@
+---
+title: Estimate π by throwing darts
+order: 1
+summary: Use Monte Carlo simulation to estimate π in two short steps.
+difficulty: easy
+minutes: 15
+skills: [numpy, monte-carlo]
+---
+
+Throw darts uniformly at the unit square $[0,1)^2$. The quarter circle
+$x^2 + y^2 \le 1$ covers area $\pi/4$, so the fraction of darts landing inside
+estimates $\pi/4$:
+
+$$
+\pi \approx 4 \cdot \frac{\#\{\text{darts inside}\}}{n}.
+$$
+
+<Step title="Count the hits">
+First, a vectorised helper that counts how many points land inside.
+
+<Exercise id="pi-count-inside" />
+</Step>
+
+<Step title="Simulate and estimate">
+Now generate random points with a seeded generator and turn the count into an
+estimate. Try increasing `n` and watch the error shrink like $1/\sqrt{n}$.
+
+<Exercise id="pi-estimate" />
+</Step>

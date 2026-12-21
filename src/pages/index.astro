@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Progress from '../components/Progress.astro';
+import { getCourses, getCourseTree } from '../lib/content';
+import { routes } from '../lib/slugs.mjs';
+import { url } from '../lib/url';
+import site from '../../site.config.mjs';
+
+const courses = await Promise.all((await getCourses()).map((c) => getCourseTree(c.id)));
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <span class="eyebrow">Open-source course builder</span>
+        <h1 class="display">Learn anything, <em>one runnable lesson</em> at a time.</h1>
+        <p class="lede">{site.tagline} Lessons with maths, quizzes with instant feedback, Python exercises that run in your browser, guided projects and timed mock tests — and your progress stays on your device.</p>
+        <div class="row">
+          {courses[0] && <a class="btn btn--primary btn--lg" href={url(routes.course(courses[0].course.id))}>Start learning</a>}
+          <a class="btn btn--lg" href="#catalogue">Browse courses</a>
+        </div>
+      </div>
+      <ol class="howto" aria-label="How Primer courses are made">
+        <li><div><strong>Describe what you want to learn</strong><span>Topic, level, goals — and any textbooks or courses to follow.</span></div></li>
+        <li><div><strong>Claude Code builds the course</strong><span>Run <code>/build-course</code>: it plans, writes and validates everything.</span></div></li>
+        <li><div><strong>Learn and deploy</strong><span>Push to GitHub and it publishes itself to GitHub Pages.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap" id="catalogue">
+    <div class="section-head">
+      <h2 class="display">Courses</h2>
+      <span class="muted small">{courses.length} course{courses.length === 1 ? '' : 's'}</span>
+    </div>
+    <div class="cards">
+      {courses.map(({ course, modules, flat, projects, tests, minutes }) => (
+        <a class="course-card" href={url(routes.course(course.id))} style={course.data.accent ? `--c:${course.data.accent}` : undefined}>
+          <div class="meta">
+            <span class={`pill pill--${course.data.level}`}>{course.data.level}</span>
+            <span>{modules.length} modules</span>
+            <span>{flat.length} lessons</span>
+            <span>{course.data.estimated_hours ? `${course.data.estimated_hours} h` : `${Math.round(minutes)} min`}</span>
+          </div>
+          <h3>{course.data.title}</h3>
+          <p>{course.data.subtitle ?? course.data.description}</p>
+          <div class="meta">
+            {projects.length > 0 && <span>{projects.length} project{projects.length === 1 ? '' : 's'}</span>}
+            {tests.length > 0 && <span>{tests.length} mock test{tests.length === 1 ? '' : 's'}</span>}
+          </div>
+          <Progress keys={flat.map((l) => l.key)} label={`${course.data.title} progress`} />
+        </a>
+      ))}
+    </div>
+    {courses.length === 0 && <p class="muted">No courses yet. Open Claude Code in this repo and run <code>/build-course</code>.</p>}
+
+    <div class="features">
+      <div class="feature"><h3>Interactive Python</h3><p>Exercises run in your browser with Pyodide — NumPy, pandas and SciPy included. Auto-graded with hints.</p></div>
+      <div class="feature"><h3>Timed mock tests</h3><p>Multiple choice and numeric answers with tolerance — built for mental maths and interview prep.</p></div>
+      <div class="feature"><h3>Progress without accounts</h3><p>Completion, scores and your daily streak live in local storage. Nothing leaves your device.</p></div>
+    </div>
+  </section>
+</Base>

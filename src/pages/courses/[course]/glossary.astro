@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCourses, getCourseTree } from '../../../lib/content';
+import { routes } from '../../../lib/slugs.mjs';
+import { url } from '../../../lib/url';
+import { md } from '../../../lib/markdown';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const c of await getCourses()) {
+    const tree = await getCourseTree(c.id);
+    if (tree.glossary) out.push({ params: { course: c.id }, props: { tree } });
+  }
+  return out;
+}
+const { tree } = Astro.props;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const terms = [...tree.glossary!.data.terms].sort((a, b) => a.term.localeCompare(b.term));
+const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
+const known = new Set(terms.map((t) => slug(t.term)));
+---
+<Base title={`Glossary — ${tree.course.data.title}`}>
+  <div class="wrap" style="max-width:900px">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={url(routes.course(tree.course.id))}>{tree.course.data.title}</a><span>/</span></nav>
+      <h1 class="display">Glossary</h1>
+      <p class="lede">Key terms used in this course. Link to an entry with <code>{routes.glossary(tree.course.id)}#term-name</code>.</p>
+    </header>
+    <nav class="glossary-index" aria-label="Jump to letter">
+      {letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}
+    </nav>
+    <dl class="glossary">
+      {terms.map((t, i) => (
+        <div id={slug(t.term)}>
+          <dt id={i === 0 || terms[i - 1].term[0].toUpperCase() !== t.term[0].toUpperCase() ? `letter-${t.term[0].toUpperCase()}` : undefined}>{t.term}</dt>
+          <dd>
+            <Fragment set:html={md(t.definition)} />
+            {t.see_also.length > 0 && (
+              <p class="see">See also: {t.see_also.map((s, j) => (
+                <>{j > 0 && ', '}{known.has(slug(s)) ? <a href={`#${slug(s)}`}>{s}</a> : s}</>
+              ))}</p>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Base>

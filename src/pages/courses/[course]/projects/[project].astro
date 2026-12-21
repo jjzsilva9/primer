@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import CourseSidebar from '../../../../components/CourseSidebar.astro';
+import Progress from '../../../../components/Progress.astro';
+import { mdxComponents } from '../../../../components/mdx';
+import { getCourses, getCourseTree } from '../../../../lib/content';
+import { routes } from '../../../../lib/slugs.mjs';
+import { url } from '../../../../lib/url';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const c of await getCourses()) {
+    const tree = await getCourseTree(c.id);
+    tree.projects.forEach((p, i) => out.push({ params: { course: c.id, project: p.slug }, props: { tree, index: i } }));
+  }
+  return out;
+}
+const { tree, index } = Astro.props;
+const p = tree.projects[index];
+const { Content } = await render(p.entry);
+const d = p.entry.data;
+---
+<Base title={`${d.title} — ${tree.course.data.title}`} description={d.summary}>
+  <div class="lesson-layout">
+    <CourseSidebar tree={tree} current={routes.projects(tree.course.id)} />
+    <div class="lesson-main">
+      <article class="lesson-article">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url(routes.course(tree.course.id))}>{tree.course.data.title}</a><span>/</span>
+          <a href={url(routes.projects(tree.course.id))}>Projects</a>
+        </nav>
+        <h1 class="lesson-title display">{d.title}</h1>
+        <div class="meta">
+          <span class={`pill pill--${d.difficulty}`}>{d.difficulty}</span>
+          <span>{d.minutes} min</span>
+          {d.skills.map((s) => <span>#{s}</span>)}
+        </div>
+        <p class="lede muted" style="font-size:1.1rem">{d.summary}</p>
+        <Progress keys={p.exerciseIds.map((id) => `ex:${id}`)} label="Project progress" format="count" />
+        <div class="prose project-body">
+          <Content components={mdxComponents} />
+        </div>
+        <nav class="pager" aria-label="Project navigation" style="margin-top:40px">
+          {tree.projects[index - 1] && <a class="prev" href={url(tree.projects[index - 1].href)}><small>← Previous project</small><strong>{tree.projects[index - 1].entry.data.title}</strong></a>}
+          <a class="next" href={url(tree.projects[index + 1]?.href ?? routes.projects(tree.course.id))}>
+            <small>{tree.projects[index + 1] ? 'Next project →' : 'Done?'}</small>
+            <strong>{tree.projects[index + 1]?.entry.data.title ?? 'All projects'}</strong>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </div>
+</Base>

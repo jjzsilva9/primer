@@ -1,0 +1,24 @@
+title: "Example: Probability & Python"
+subtitle: A five-minute tour of every Primer feature — maths, quizzes, code, a project and a mock test.
+description: >-
+  A deliberately tiny showcase course. It covers just enough probability (events,
+  expectation, variance, Monte Carlo simulation) to demonstrate each component a
+  Primer course can use. Delete it once you've generated your own course.
+level: beginner
+estimated_hours: 1
+accent: "#2f45d1"
+order: 999
+tags: [probability, python, example]
+prerequisites:
+  - Basic Python (functions, lists, loops)
+  - High-school algebra
+sources:
+  - title: Introduction to Probability
+    author: Charles M. Grinstead & J. Laurie Snell
+    url: https://math.dartmouth.edu/~prob/prob/prob.pdf
+    kind: textbook
+    note: Free textbook; chapters 1 and 6 cover this course's material in depth.
+  - title: NumPy random sampling documentation
+    url: https://numpy.org/doc/stable/reference/random/index.html
+    kind: website
+    note: Reference for the Generator API used in the simulation module.

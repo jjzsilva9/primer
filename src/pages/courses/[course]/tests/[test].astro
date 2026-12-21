@@ -1,0 +1,63 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import MockTest, { type TestQuestion } from '../../../../components/MockTest';
+import { getCourses, getCourseTree } from '../../../../lib/content';
+import { routes } from '../../../../lib/slugs.mjs';
+import { url } from '../../../../lib/url';
+import { md, mdInline } from '../../../../lib/markdown';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const c of await getCourses()) {
+    const tree = await getCourseTree(c.id);
+    tree.tests.forEach((t, i) => out.push({ params: { course: c.id, test: t.slug }, props: { tree, index: i } }));
+  }
+  return out;
+}
+const { tree, index } = Astro.props;
+const t = tree.tests[index];
+const d = t.entry.data;
+const questions: TestQuestion[] = d.questions.map((q) =>
+  q.type === 'mcq'
+    ? {
+        type: 'mcq',
+        promptHtml: md(q.prompt),
+        optionsHtml: q.options.map((o) => mdInline(o)),
+        answer: Array.isArray(q.answer) ? q.answer : [q.answer],
+        multi: Array.isArray(q.answer),
+        explanationHtml: md(q.explanation),
+        points: q.points,
+      }
+    : {
+        type: 'numeric',
+        promptHtml: md(q.prompt),
+        answer: q.answer,
+        tolerance: q.tolerance,
+        tolerancePct: q.tolerance_pct,
+        unit: q.unit,
+        explanationHtml: md(q.explanation),
+        points: q.points,
+      },
+);
+---
+<Base title={`${d.title} — ${tree.course.data.title}`} description={d.description}>
+  <div class="wrap" style="max-width:860px">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={url(routes.course(tree.course.id))}>{tree.course.data.title}</a><span>/</span>
+        <a href={url(routes.tests(tree.course.id))}>Mock tests</a>
+      </nav>
+      <h1 class="display">{d.title}</h1>
+      {d.description && <p class="lede" set:html={mdInline(d.description)} />}
+    </header>
+    <MockTest
+      client:load
+      testId={t.id}
+      title={d.title}
+      durationMinutes={d.duration_minutes}
+      passMark={d.pass_mark}
+      shuffle={d.shuffle}
+      questions={questions}
+    />
+  </div>
+</Base>

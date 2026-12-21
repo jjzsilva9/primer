@@ -1,0 +1,48 @@
+---
+import Progress from './Progress.astro';
+import Check from './Check.astro';
+import type { CourseTree } from '../lib/content';
+import { routes } from '../lib/slugs.mjs';
+import { url } from '../lib/url';
+
+interface Props { tree: CourseTree; current?: string }
+const { tree, current } = Astro.props;
+const c = tree.course.id;
+const here = (href: string) => (current === href ? 'page' : undefined);
+---
+<aside class="sidebar" id="sidebar">
+  <button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar-inner">
+    <span>Course contents</span><span aria-hidden="true">▾</span>
+  </button>
+  <div class="sidebar__inner" id="sidebar-inner">
+    <a class="sidebar__course" href={url(routes.course(c))}>{tree.course.data.title}</a>
+    <Progress keys={tree.flat.map((l) => l.key)} label="Course progress" />
+    {tree.modules.map((m, i) => (
+      <>
+        <h4>{i + 1}. {m.title}</h4>
+        <ul>
+          {m.lessons.map((l) => (
+            <li>
+              <a href={url(l.href)} aria-current={here(l.href)} data-done-key={l.key}><Check /><span>{l.entry.data.title}</span></a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+    <div class="sidebar__extra">
+      <ul>
+        {tree.projects.length > 0 && <li><a href={url(routes.projects(c))} aria-current={here(routes.projects(c))}><span>◆</span><span>Projects</span></a></li>}
+        {tree.tests.length > 0 && <li><a href={url(routes.tests(c))} aria-current={here(routes.tests(c))}><span>⏱</span><span>Mock tests</span></a></li>}
+        {tree.glossary && <li><a href={url(routes.glossary(c))} aria-current={here(routes.glossary(c))}><span>¶</span><span>Glossary</span></a></li>}
+      </ul>
+    </div>
+  </div>
+</aside>
+<script>
+  const sb = document.getElementById('sidebar');
+  const t = sb?.querySelector<HTMLButtonElement>('.sidebar-toggle');
+  t?.addEventListener('click', () => {
+    const open = sb!.classList.toggle('is-open');
+    t.setAttribute('aria-expanded', String(open));
+  });
+</script>

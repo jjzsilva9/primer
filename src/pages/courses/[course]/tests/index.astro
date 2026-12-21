@@ -1,0 +1,38 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { getCourses, getCourseTree } from '../../../../lib/content';
+import { routes } from '../../../../lib/slugs.mjs';
+import { url } from '../../../../lib/url';
+import { mdInline } from '../../../../lib/markdown';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const c of await getCourses()) {
+    const tree = await getCourseTree(c.id);
+    if (tree.tests.length) out.push({ params: { course: c.id }, props: { tree } });
+  }
+  return out;
+}
+const { tree } = Astro.props;
+---
+<Base title={`Mock tests — ${tree.course.data.title}`}>
+  <div class="wrap" style="max-width:900px">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={url(routes.course(tree.course.id))}>{tree.course.data.title}</a><span>/</span></nav>
+      <h1 class="display">Mock tests</h1>
+      <p class="lede">Timed question sets to check you can recall and apply what you've learned under pressure. Your best score is saved in this browser.</p>
+    </header>
+    <div class="list-cards">
+      {tree.tests.map((t) => (
+        <a class="list-card" href={url(t.href)}>
+          <div>
+            <div class="meta"><span>{t.entry.data.questions.length} questions</span><span>{t.entry.data.duration_minutes} min</span><span>pass {t.entry.data.pass_mark}%</span></div>
+            <h2 style="margin-top:8px">{t.entry.data.title}</h2>
+            {t.entry.data.description && <p set:html={mdInline(t.entry.data.description)} />}
+          </div>
+          <span class="pill" data-test-best={t.id}>Not attempted</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
