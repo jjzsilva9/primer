@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Primer: a static, Quantt-style course website framework plus a Claude Code skill that generates course content.",
+  "description": "Primer: a static course website framework plus a Claude Code skill that generates course content.",
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",

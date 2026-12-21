@@ -6,9 +6,8 @@ base it on, and it generates a complete course: lessons with maths, quizzes,
 Python exercises that run in the browser, guided projects and timed mock tests.
 It deploys as a free static site on GitHub Pages.
 
-Primer is a free, open-source take on course sites like
-[Quantt](https://www.quantt.co.uk/): you own the content and the site, and you
-can point it at any subject.
+Primer is free and open source: you own the content and the site, and you can
+point it at any subject.
 
 > **Screenshots:** _add images of the home page, a lesson, an exercise and a mock test here._
 
