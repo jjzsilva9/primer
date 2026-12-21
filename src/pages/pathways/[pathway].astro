@@ -66,11 +66,12 @@ const depthLabel = { overview: 'Overview', solid: 'Solid foundation', comprehens
       {steps.map((s, i) => {
         const c = s.tree.course.data;
         const shown = s.ledger.teaches.slice(0, 6);
+        const Card = s.draft ? 'div' : 'a';
         return (
           <li class="route__step" data-progress data-keys={s.keys.join(',')}>
             <span class="route__node" aria-hidden="true"><span class="route__n">{i + 1}</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6 9.6 3.6"/></svg></span>
-            <a class="route__card" href={url(routes.course(s.course))} style={c.accent ? `--c:${c.accent}` : undefined}>
-              <span class="eyebrow">Step {i + 1}{buildsOn[i].length > 0 && <span class="route__builds"> · builds on step {buildsOn[i].join(' & ')}</span>}</span>
+            <Card class={`route__card ${s.draft ? 'route__card--draft' : ''}`} href={s.draft ? undefined : url(routes.course(s.course))} style={c.accent ? `--c:${c.accent}` : undefined}>
+              <span class="eyebrow">{s.draft && <span class="pill">Coming soon</span>} Step {i + 1}{buildsOn[i].length > 0 && <span class="route__builds"> · builds on step {buildsOn[i].join(' & ')}</span>}</span>
               <h3>{c.title}</h3>
               <p class="route__why">{s.why}</p>
               <div class="meta">
@@ -86,8 +87,8 @@ const depthLabel = { overview: 'Overview', solid: 'Solid foundation', comprehens
                   {s.ledger.teaches.length > shown.length && <li class="chip">+{s.ledger.teaches.length - shown.length} more</li>}
                 </ul>
               )}
-              <Progress keys={s.keys} label={`${c.title} progress`} format="count" />
-            </a>
+              {!s.draft && <Progress keys={s.keys} label={`${c.title} progress`} format="count" />}
+            </Card>
           </li>
         );
       })}

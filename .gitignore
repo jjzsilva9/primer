@@ -7,3 +7,7 @@ __pycache__/
 .env
 .env.*
 .claude/settings.local.json
+
+# Source material for the build-pathway skill (usually copyrighted — keep local)
+sources/*
+!sources/README.md

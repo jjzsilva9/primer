@@ -114,7 +114,7 @@ export async function getPathwayTree(pathwayId: string) {
     pathway.data.steps.map(async (s, i) => {
       const tree = await getCourseTree(s.course);
       const ledger = await getLedger(s.course);
-      return { ...s, index: i, tree, ledger, keys: tree.flat.map((l) => l.key) };
+      return { ...s, index: i, tree, ledger, draft: tree.course.data.draft, keys: tree.flat.map((l) => l.key) };
     }),
   );
   const minutes = steps.reduce((t, s) => t + s.tree.minutes, 0);
@@ -127,10 +127,14 @@ export async function pathwaysForCourse(courseId: string) {
   for (const p of await getPathways()) {
     const i = p.data.steps.findIndex((s) => s.course === courseId);
     if (i === -1) continue;
-    const title = async (id?: string) => (id ? (await getEntry('courses', id))?.data.title : undefined);
+    const title = async (id?: string) => {
+      const e = id ? await getEntry('courses', id) : undefined;
+      return e ? e.data.title + (e.data.draft ? ' (coming soon)' : '') : undefined;
+    };
+    const isDraft = async (id?: string) => Boolean(id && (await getEntry('courses', id))?.data.draft);
     const prev = p.data.steps[i - 1]?.course;
     const next = p.data.steps[i + 1]?.course;
-    out.push({ pathway: p, index: i, total: p.data.steps.length, why: p.data.steps[i].why, prev, prevTitle: await title(prev), next, nextTitle: await title(next) });
+    out.push({ pathway: p, index: i, total: p.data.steps.length, why: p.data.steps[i].why, prev, prevTitle: await title(prev), next: (await isDraft(next)) ? undefined : next, nextTitle: await title(next) });
   }
   return out;
 }

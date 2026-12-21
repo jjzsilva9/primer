@@ -94,6 +94,7 @@ for (const course of courses) {
     revisits: new Set(courseYaml.revisits ?? []),
     teachSites: new Map(), // concept -> file that declares it
   };
+  // course.yaml `teaches` is the planned summary; modules/lessons say where each concept is taught.
   const addLedger = (data, file) => {
     for (const c of data.teaches ?? []) {
       if (L.teachSites.has(c) && L.teachSites.get(c) !== file) err(file, `concept "${c}" is already taught in this course by ${rel(L.teachSites.get(c))} — teach each concept in one place`);
@@ -102,7 +103,8 @@ for (const course of courses) {
     }
     for (const c of data.assumes ?? []) L.assumes.add(c);
   };
-  addLedger(courseYaml, L.file);
+  for (const c of courseYaml.teaches ?? []) L.teaches.add(c);
+  L.planned = new Set(courseYaml.teaches ?? []);
   ledgers.set(course, L);
   knownRoutes.add(routes.course(course));
 
@@ -233,6 +235,9 @@ const checkLink = (file, raw) => {
 for (const { file, body } of docs) for (const m of noCode(body).matchAll(linkRe)) checkLink(file, m[1] ?? m[2]);
 for (const { file, text } of yamlTexts) for (const m of text.replace(/\\"/g, '"').matchAll(linkRe)) checkLink(file, m[1] ?? m[2]);
 
+// Draft courses have no pages: links to them are broken.
+for (const [id, L] of ledgers) if (L.draft) for (const r of [...knownRoutes]) if (r.startsWith(`/courses/${id}/`)) knownRoutes.delete(r);
+
 // ── Concept ledger, prerequisites and pathways ─────────────────────────────
 const conceptsFile = join(CONTENT, 'concepts.yaml');
 const conceptList = existsSync(conceptsFile) ? yamlFile(conceptsFile) : [];
@@ -262,6 +267,9 @@ for (const [id, L] of ledgers) {
   for (const p of L.prerequisites) {
     if (p === id) err(L.file, 'a course cannot be its own prerequisite');
     else if (!ledgers.has(p)) err(L.file, `prerequisites: unknown course "${p}"`);
+  }
+  if (!L.draft && L.teachSites.size > 0) {
+    for (const c of L.planned) if (!L.teachSites.has(c)) warn(L.file, `teaches "${c}" in course.yaml, but no module or lesson declares it — add it to the lesson that teaches it`);
   }
   if (L.teaches.size === 0) warn(L.file, 'course teaches no concepts — add `teaches:` to its lessons (or course.yaml) so pathways can check coherence');
 }

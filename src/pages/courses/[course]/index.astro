@@ -98,7 +98,7 @@ for (const id of new Set([...ledger.assumes, ...ledger.revisits].map(taughtBy).f
           <p class="muted small" style="margin:6px 0 12px">{p.why}</p>
           <div class="pathway-nav">
             {p.prev ? <a href={url(routes.course(p.prev))}><small>← Previous course</small>{p.prevTitle}</a> : <span />}
-            {p.next ? <a class="next" href={url(routes.course(p.next))}><small>Next course →</small>{p.nextTitle}</a> : <span class="muted small next">Last course in this pathway</span>}
+            {p.next ? <a class="next" href={url(routes.course(p.next))}><small>Next course →</small>{p.nextTitle}</a> : <span class="muted small next">{p.nextTitle ? `Next: ${p.nextTitle}` : 'Last course in this pathway'}</span>}
           </div>
         </div>
       ))}

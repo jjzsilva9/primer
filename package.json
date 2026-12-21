@@ -12,7 +12,8 @@
     "check:content": "astro sync && node scripts/check-content.mjs",
     "check:exercises": "node scripts/check-exercises.mjs",
     "check": "npm run check:content && npm run check:exercises && npm run build",
-    "ledger": "node scripts/check-content.mjs --ledger"
+    "ledger": "node scripts/check-content.mjs --ledger",
+    "sources:toc": "python3 scripts/pdf-toc.py"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
