@@ -1,0 +1,46 @@
+# Concept registry — the shared vocabulary of the concept ledger.
+# Courses, modules and lessons declare `teaches:` / `assumes:` / `revisits:` using
+# these ids; pathways declare `entry_assumes:`. `npm run check:content` verifies
+# that within every pathway each concept is taught exactly once, and is taught
+# before any course assumes it. Add new concepts here before using them.
+#
+# Keep ids kebab-case and specific ("conditional-probability", not "probability-2").
+
+# ── Entry knowledge (not taught by any course here) ──────────────────────────
+- id: python-basics
+  name: Python basics
+  description: Variables, functions, lists, loops and printing in Python.
+- id: high-school-algebra
+  name: High-school algebra
+  description: Manipulating expressions, fractions, powers and simple equations.
+
+# ── example-probability ──────────────────────────────────────────────────────
+- id: sample-space
+  name: Sample spaces and events
+  description: The set of outcomes of an experiment and subsets of it.
+- id: probability-rules
+  name: Rules of probability
+  description: The axioms, plus the complement and inclusion–exclusion rules.
+- id: random-variable
+  name: Random variables
+  description: A numerical value attached to each outcome.
+- id: expectation
+  name: Expectation
+  description: The probability-weighted average of a random variable, and its linearity.
+- id: variance
+  name: Variance and standard deviation
+  description: How spread out a random variable is around its mean.
+
+# ── example-monte-carlo ──────────────────────────────────────────────────────
+- id: numpy-vectorisation
+  name: Vectorised NumPy
+  description: Replacing Python loops with whole-array operations.
+- id: seeded-rng
+  name: Reproducible random numbers
+  description: Drawing samples from a seeded numpy.random.Generator.
+- id: monte-carlo
+  name: Monte Carlo estimation
+  description: Estimating a quantity by averaging many simulated samples.
+- id: standard-error
+  name: Monte Carlo error
+  description: The standard error of a Monte Carlo estimate and the 1/sqrt(n) law.

@@ -1,0 +1,24 @@
+title: "Example pathway: from probability to simulation"
+description: >-
+  A two-course showcase of how Primer pathways fit together: the second course
+  assumes what the first one teaches, links back to it instead of re-explaining,
+  and deliberately revisits one idea for spaced review.
+level: beginner
+goal: Estimate probabilities and expectations by simulation in NumPy, and know how accurate the estimate is.
+depth: overview
+estimated_hours: 1
+accent: "#2f45d1"
+order: 999
+# What the learner should know before step 1 (concept ids from src/content/concepts.yaml).
+entry_assumes: [python-basics, high-school-algebra]
+steps:
+  - course: example-probability
+    why: Simulation estimates expectations, so first learn what probability and expectation are.
+  - course: example-monte-carlo
+    why: With expectation and variance in hand, let the computer do the averaging — and measure its error.
+sources:
+  - title: Introduction to Probability
+    author: Charles M. Grinstead & J. Laurie Snell
+    url: https://math.dartmouth.edu/~prob/prob/prob.pdf
+    kind: textbook
+    note: Ordering of the probability material.

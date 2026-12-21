@@ -2,7 +2,8 @@
 import Base from '../../../layouts/Base.astro';
 import Progress from '../../../components/Progress.astro';
 import Check from '../../../components/Check.astro';
-import { getCourses, getCourseTree } from '../../../lib/content';
+import { getCourses, getCourseTree, getLedger, getConceptMap, getTeachers, pathwaysForCourse } from '../../../lib/content';
+import { getEntry } from 'astro:content';
 import { routes } from '../../../lib/slugs.mjs';
 import { url } from '../../../lib/url';
 import { mdInline } from '../../../lib/markdown';
@@ -14,20 +15,48 @@ const { course: courseId } = Astro.params;
 const { course, modules, flat, projects, tests, glossary, minutes } = await getCourseTree(courseId!);
 const d = course.data;
 const continueList = flat.map((l) => [l.key, url(l.href)]);
+const ledger = await getLedger(courseId!);
+const concepts = await getConceptMap();
+const teachers = await getTeachers();
+const inPathways = await pathwaysForCourse(courseId!);
+const prereqs = await Promise.all(d.prerequisites.map(async (id) => {
+  const t = await getCourseTree(id);
+  return { id, title: t.course.data.title, keys: t.flat.map((l) => l.key) };
+}));
+const conceptName = (id: string) => concepts.get(id)?.name ?? id;
+const taughtBy = (id: string) => (teachers.get(id) ?? []).find((c) => c !== courseId);
+const titles = new Map<string, string>();
+for (const id of new Set([...ledger.assumes, ...ledger.revisits].map(taughtBy).filter(Boolean) as string[]))
+  titles.set(id, (await getEntry('courses', id))?.data.title ?? id);
 ---
 <Base title={d.title} description={d.description}>
   <section class="course-hero" style={d.accent ? `--c:${d.accent}` : undefined}>
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/')}>Courses</a><span>/</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={url('/')}>Home</a><span>/</span>
+        {inPathways[0] && <><a href={url(routes.pathway(inPathways[0].pathway.id))}>{inPathways[0].pathway.data.title}</a><span>/</span></>}
+      </nav>
+      {inPathways.map((p) => (
+        <a class="pathway-chip" href={url(routes.pathway(p.pathway.id))}>
+          <span class="pathway-chip__step">Step {p.index + 1} of {p.total}</span>
+          <span>{p.pathway.data.title}</span>
+        </a>
+      ))}
       <h1 class="display">{d.title}</h1>
       <p class="lede" set:html={mdInline(d.description)} />
       <div class="meta">
         <span class={`pill pill--${d.level}`}>{d.level}</span>
-        <span>{modules.length} modules · {flat.length} lessons</span>
+        <span>{modules.length} module{modules.length === 1 ? '' : 's'} · {flat.length} lesson{flat.length === 1 ? '' : 's'}</span>
         <span>{d.estimated_hours ? `≈ ${d.estimated_hours} hour${d.estimated_hours === 1 ? '' : 's'}` : `≈ ${minutes} minutes of reading`}</span>
         {projects.length > 0 && <span>{projects.length} project{projects.length > 1 ? 's' : ''}</span>}
         {tests.length > 0 && <span>{tests.length} mock test{tests.length > 1 ? 's' : ''}</span>}
       </div>
+      {prereqs.length > 0 && (
+        <p class="builds-on">
+          <span class="muted">Builds on</span>
+          {prereqs.map((p) => <a class="builds-on__course" href={url(routes.course(p.id))} data-progress data-keys={p.keys.join(',')}><span class="dot" aria-hidden="true"></span>{p.title}</a>)}
+        </p>
+      )}
       <Progress keys={flat.map((l) => l.key)} label="Course progress" />
       {flat[0] && <a class="btn btn--primary btn--lg" id="continue" href={url(flat[0].href)} data-list={JSON.stringify(continueList)}>Start course →</a>}
     </div>
@@ -62,6 +91,47 @@ const continueList = flat.map((l) => [l.key, url(l.href)]);
     </div>
 
     <aside>
+      {inPathways.map((p) => (
+        <div class="side-card side-card--pathway">
+          <h3>Pathway · step {p.index + 1} of {p.total}</h3>
+          <a class="side-card__title" href={url(routes.pathway(p.pathway.id))}>{p.pathway.data.title}</a>
+          <p class="muted small" style="margin:6px 0 12px">{p.why}</p>
+          <div class="pathway-nav">
+            {p.prev ? <a href={url(routes.course(p.prev))}><small>← Previous course</small>{p.prevTitle}</a> : <span />}
+            {p.next ? <a class="next" href={url(routes.course(p.next))}><small>Next course →</small>{p.nextTitle}</a> : <span class="muted small next">Last course in this pathway</span>}
+          </div>
+        </div>
+      ))}
+      {prereqs.length > 0 && (
+        <div class="side-card">
+          <h3>Before this course</h3>
+          <ul>
+            {prereqs.map((p) => (
+              <li>
+                <a href={url(routes.course(p.id))}>{p.title}</a>
+                <Progress keys={p.keys} label={`${p.title} progress`} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(ledger.teaches.length > 0 || ledger.assumes.length > 0) && (
+        <div class="side-card">
+          <h3>Concepts</h3>
+          {ledger.teaches.length > 0 && <p class="concept-label">You'll learn</p>}
+          <ul class="chips">{ledger.teaches.map((c) => <li class="chip chip--teach" title={concepts.get(c)?.description}>{conceptName(c)}</li>)}</ul>
+          {ledger.assumes.length > 0 && <p class="concept-label">Assumes you know</p>}
+          <ul class="chips">{ledger.assumes.map((c) => {
+            const by = taughtBy(c);
+            return <li class="chip" title={concepts.get(c)?.description}>{by ? <a href={url(routes.course(by))} title={`Taught in ${titles.get(by)}`}>{conceptName(c)}</a> : conceptName(c)}</li>;
+          })}</ul>
+          {ledger.revisits.length > 0 && <p class="concept-label">Revisits</p>}
+          <ul class="chips">{ledger.revisits.map((c) => {
+            const by = taughtBy(c);
+            return <li class="chip chip--revisit">{by ? <a href={url(routes.course(by))}>{conceptName(c)}</a> : conceptName(c)}</li>;
+          })}</ul>
+        </div>
+      )}
       {projects.length > 0 && (
         <div class="side-card">
           <h3>Projects</h3>
@@ -95,10 +165,10 @@ const continueList = flat.map((l) => [l.key, url(l.href)]);
           <ul><li><a href={url(routes.glossary(courseId!))}>Glossary</a> <span class="muted small">{glossary.data.terms.length} terms</span></li></ul>
         </div>
       )}
-      {d.prerequisites.length > 0 && (
+      {d.background.length > 0 && (
         <div class="side-card">
-          <h3>Prerequisites</h3>
-          <ul>{d.prerequisites.map((p) => <li class="small" set:html={mdInline(p)} />)}</ul>
+          <h3>Background</h3>
+          <ul>{d.background.map((p) => <li class="small" set:html={mdInline(p)} />)}</ul>
         </div>
       )}
       {d.sources.length > 0 && (

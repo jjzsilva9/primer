@@ -203,7 +203,7 @@ code { font-family: var(--font-mono); font-size: 0.88em; }
 .course-card p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
 .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-faint); align-items: center; }
 .meta > span { display: inline-flex; align-items: center; gap: 5px; }
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 40px; }
 .feature { padding: 18px; border-radius: var(--radius); border: 1px dashed var(--border-strong); }
 .feature h3 { font-size: 1rem; margin-bottom: 4px; }
 .feature p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
@@ -471,3 +471,95 @@ pre.astro-code, .prose pre, .prose-sm pre {
   .hero { padding-top: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ── Recall (link back to an earlier course) ───────── */
+.callout--recall { background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--text-faint); }
+.callout--recall .callout__title { color: var(--text-muted); }
+.recall__src { font-size: 0.85rem !important; color: var(--text-faint); margin: 8px 0 0 !important; }
+.recall__src::before { content: '↩ '; }
+
+/* ── Pathway bits on course pages ───────────────────── */
+.pathway-chip { display: inline-flex; align-items: center; gap: 10px; margin: 14px 8px 0 0; padding: 5px 12px 5px 5px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-elev); text-decoration: none; color: var(--text); font-size: 0.85rem; font-weight: 500; }
+.pathway-chip:hover { border-color: var(--accent); }
+.pathway-chip__step { background: var(--accent); color: var(--accent-ink); border-radius: 99px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; }
+.builds-on { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 0.9rem; }
+.builds-on__course { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 8px; background: var(--bg-sunk); text-decoration: none; color: var(--text); font-weight: 500; }
+.builds-on__course .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--border-strong); }
+.builds-on__course.is-complete .dot { background: var(--ok); border-color: var(--ok); }
+.side-card__title { font: 600 1.1rem var(--font-display); text-decoration: none; display: block; }
+.side-card--pathway { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.pathway-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.88rem; }
+.pathway-nav a { text-decoration: none; font-weight: 600; line-height: 1.35; }
+.pathway-nav small { display: block; font-weight: 500; color: var(--text-faint); font-size: 0.75rem; margin-bottom: 2px; }
+.pathway-nav .next { text-align: right; }
+.side-card li .progress { margin-top: 6px; }
+.concept-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin: 10px 0 6px; }
+.concept-label:first-of-type { margin-top: 0; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex !important; flex-wrap: wrap; gap: 6px !important; }
+.chip { font-size: 0.8rem; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--text-muted); background: var(--bg); }
+.chip a { color: inherit; text-decoration: none; }
+.chip a:hover { color: var(--accent-text); }
+.chip--teach { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.chip--revisit { border-style: dashed; }
+
+/* ── Pathway cards (home + index) ───────────────────── */
+.pathway-list { display: grid; gap: 22px; }
+.pathway-card { --c: var(--accent); position: relative; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 24px 24px 20px; box-shadow: var(--shadow); overflow: hidden; }
+.pathway-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--c); }
+.pathway-card__head { display: grid; grid-template-columns: 1fr 240px; gap: 24px; align-items: end; margin-bottom: 18px; }
+.pathway-card h3 { font: 600 1.6rem/1.2 var(--font-display); letter-spacing: -0.015em; margin: 8px 0 6px; }
+.pathway-card h3 a { color: inherit; text-decoration: none; }
+.pathway-card h3 a:hover { color: var(--accent-text); }
+.pathway-card__head p { margin: 0; color: var(--text-muted); max-width: 70ch; }
+.pathway-card__side { display: grid; gap: 10px; justify-items: end; }
+.pathway-card__side .progress { width: 100%; }
+.track { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 28px; overflow-x: auto; padding-bottom: 4px; }
+.track__step { position: relative; }
+.track__step + .track__step::before { content: ''; position: absolute; left: -28px; top: 27px; width: 28px; height: 2px; background: var(--border-strong); }
+.track__step + .track__step::after { content: ''; position: absolute; left: -9px; top: 23px; border: 5px solid transparent; border-left: 7px solid var(--border-strong); }
+.track__course { display: grid; grid-template-columns: 32px 1fr; gap: 12px; height: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+.track__course:hover { border-color: var(--c); transform: translateY(-1px); }
+.track__n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font: 700 0.85rem var(--font-mono); }
+.track__step.is-complete .track__n { background: var(--ok); color: #fff; }
+.track__body { display: grid; gap: 4px; min-width: 0; }
+.track__body strong { font-weight: 600; line-height: 1.3; }
+.track__body .progress { margin-top: 4px; }
+
+/* ── Pathway page ───────────────────────────────────── */
+.pathway-hero__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-top: 26px; align-items: stretch; }
+.goal { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.goal p { margin: 0 0 10px; }
+.next-up { display: flex; flex-direction: column; gap: 12px; background: var(--bg-elev); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: var(--radius); padding: 18px 20px; }
+.next-up .concept-label { margin: 0; }
+.next-up__card { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); text-decoration: none; transition: transform .15s; }
+.next-up__card:hover { transform: translateY(-1px); }
+.next-up__card .muted { color: inherit; opacity: 0.8; }
+.next-up__card strong { font: 600 1.2rem var(--font-display); }
+.next-up__step { font: 700 0.7rem var(--font-sans); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+.pathway-body { max-width: 900px; }
+.section-title { font-size: 1.6rem; margin: 44px 0 20px; }
+.route { list-style: none; margin: 0; padding: 0; position: relative; }
+.route__step:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--border-strong); }
+.route__step.is-complete:not(:last-child)::before { background: var(--ok); }
+.route__step { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 20px; padding-bottom: 22px; }
+.route__node { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); color: var(--accent-text); font: 700 1rem var(--font-mono); }
+.route__node svg { display: none; width: 18px; height: 18px; }
+.route__step.is-complete .route__node { background: var(--ok); border-color: var(--ok); color: #fff; }
+.route__step.is-complete .route__n { display: none; }
+.route__step.is-complete .route__node svg { display: block; }
+.route__card { --c: var(--accent); display: grid; gap: 8px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+a.route__card:hover { border-color: var(--c); transform: translateY(-1px); }
+.route__card h3 { font: 600 1.35rem var(--font-display); }
+.route__why { margin: 0; color: var(--text-muted); }
+.route__builds { color: var(--text-faint); font-weight: 600; }
+.route__finish .route__node { border-style: dashed; border-color: var(--border-strong); color: var(--text-faint); }
+.route__card--finish { box-shadow: none; border-style: dashed; background: transparent; }
+
+@media (max-width: 800px) {
+  .pathway-card__head { grid-template-columns: 1fr; }
+  .pathway-card__side { justify-items: stretch; }
+  .track { grid-auto-flow: row; grid-auto-columns: auto; gap: 14px; }
+  .track__step + .track__step::before { left: 29px; top: -14px; width: 2px; height: 14px; }
+  .track__step + .track__step::after { display: none; }
+  .pathway-hero__grid { grid-template-columns: 1fr; }
+}

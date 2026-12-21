@@ -7,11 +7,21 @@ objectives:
   - Draw reproducible random samples with `numpy.random.default_rng`
   - Use vectorised operations instead of Python loops
   - Explain why Monte Carlo error shrinks like $1/\sqrt{n}$
+teaches: [numpy-vectorisation, seeded-rng, monte-carlo, standard-error]
 ---
 
 Some probabilities are painful to compute exactly but easy to *simulate*. The
 **Monte Carlo** idea: run the experiment $n$ times and use the fraction of
-successes as an estimate. By the law of large numbers, $\hat p_n \to p$.
+successes as an estimate.
+
+<Recall course="example-probability" concept="expectation">
+$\mathbb{E}[X]$ is the long-run average of $X$. A success indicator $I$ (1 if the
+event happens, 0 otherwise) has $\mathbb{E}[I] = p$ — so averaging indicators
+estimates a probability.
+</Recall>
+
+Averaging $n$ independent indicators gives $\hat p_n$, and the law of large
+numbers says $\hat p_n \to p$ as $n$ grows.
 
 ## Vectorise everything
 
@@ -29,7 +39,10 @@ print(round(p_seven, 4))                           # ≈ 0.1667
 
 ## How accurate is it?
 
-Each trial is a success with probability $p$, so the estimate's standard error is
+Each trial is a success with probability $p$. Using the variance of a 0/1
+variable, $p(1-p)$ — you computed variances like this in
+[Expectation and variance](/courses/example-probability/foundations/expectation-and-variance/) —
+the estimate's standard error is
 
 $$
 \operatorname{SE}(\hat p_n) = \sqrt{\frac{p(1-p)}{n}}.
@@ -53,5 +66,4 @@ standard deviation 1. This exercise uses NumPy, which loads automatically.
 <Exercise id="standardise-array" />
 
 When you're ready, put it together in the
-[Estimate π project](/courses/example-probability/projects/estimate-pi/), then try the
-[mock test](/courses/example-probability/tests/probability-sprint/).
+[Estimate π project](/courses/example-monte-carlo/projects/estimate-pi/).

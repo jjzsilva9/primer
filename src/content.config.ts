@@ -2,6 +2,10 @@
 // against these zod schemas at build time (and by `npm run check:content`),
 // so malformed content fails loudly with the file path and field name.
 //
+// Pathways and the concept ledger:
+//   src/content/concepts.yaml                  registry of concept ids (shared by all courses)
+//   src/content/pathways/<pathway>.yaml        ordered sequence of courses
+//
 // Layout of one course:
 //   src/content/courses/<course>/course.yaml
 //   src/content/courses/<course>/glossary.yaml            (optional)
@@ -11,7 +15,7 @@
 //   src/content/courses/<course>/projects/<NN-project>.mdx
 //   src/content/courses/<course>/tests/<test-id>.yaml
 import { defineCollection, z } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, file } from 'astro/loaders';
 
 const ROOT = './src/content/courses';
 const noExt = (p: string) => p.replace(/\.(mdx?|ya?ml)$/i, '');
@@ -22,6 +26,51 @@ const source = z.object({
   url: z.string().url().optional(),
   kind: z.enum(['textbook', 'course', 'lecture-notes', 'paper', 'article', 'video', 'website', 'other']).default('other'),
   note: z.string().optional(),
+});
+
+const kebab = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be a kebab-case id');
+/** Concept-ledger fields shared by courses, modules and lessons. Ids refer to src/content/concepts.yaml. */
+const ledger = {
+  /** Concepts this unit introduces. Each concept is taught by exactly one course per pathway. */
+  teaches: z.array(kebab).default([]),
+  /** Concepts the learner must already know (taught by an earlier course or pathway entry knowledge). */
+  assumes: z.array(kebab).default([]),
+};
+
+const concepts = defineCollection({
+  loader: file('src/content/concepts.yaml'),
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+  }),
+});
+
+const pathways = defineCollection({
+  loader: glob({ base: './src/content/pathways', pattern: '*.yaml', generateId: ({ entry }) => noExt(entry) }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    level: z.enum(['beginner', 'intermediate', 'advanced']),
+    /** What the learner will be able to do at the end. */
+    goal: z.string(),
+    depth: z.enum(['overview', 'solid', 'comprehensive']).default('solid'),
+    estimated_hours: z.number().positive().optional(),
+    accent: z.string().optional(),
+    order: z.number().int().default(100),
+    draft: z.boolean().default(false),
+    /** Concepts the learner is expected to know before step 1. */
+    entry_assumes: z.array(kebab).default([]),
+    steps: z
+      .array(
+        z.object({
+          course: kebab,
+          /** One line: why this course comes at this point in the pathway. */
+          why: z.string(),
+        }),
+      )
+      .min(1),
+    sources: z.array(source).default([]),
+  }),
 });
 
 const courses = defineCollection({
@@ -39,7 +88,13 @@ const courses = defineCollection({
     draft: z.boolean().default(false),
     /** Books, courses and links the course is based on — cited as further reading. */
     sources: z.array(source).default([]),
-    prerequisites: z.array(z.string()).default([]),
+    /** Course slugs that should be completed first (shown as "Before this course"). */
+    prerequisites: z.array(kebab).default([]),
+    /** Free-text background knowledge that isn't covered by any course (e.g. "basic Python"). */
+    background: z.array(z.string()).default([]),
+    ...ledger,
+    /** Concepts taught by an earlier course that this course deliberately revisits (spaced review). */
+    revisits: z.array(kebab).default([]),
   }),
 });
 
@@ -49,6 +104,7 @@ const modules = defineCollection({
     title: z.string(),
     order: z.number().int(),
     description: z.string().optional(),
+    ...ledger,
   }),
 });
 
@@ -67,6 +123,7 @@ const lessons = defineCollection({
     minutes: z.number().int().positive(),
     summary: z.string().optional(),
     objectives: z.array(z.string()).min(1, 'List at least one learning objective'),
+    ...ledger,
     draft: z.boolean().default(false),
   }),
 });
@@ -172,4 +229,4 @@ const glossary = defineCollection({
   }),
 });
 
-export const collections = { courses, modules, lessons, exercises, projects, tests, glossary };
+export const collections = { concepts, pathways, courses, modules, lessons, exercises, projects, tests, glossary };

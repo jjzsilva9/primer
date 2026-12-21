@@ -21,10 +21,3 @@ terms:
     see_also: [Expectation, Standard deviation]
   - term: Standard deviation
     definition: The square root of the variance; it has the same units as $X$.
-  - term: Monte Carlo method
-    definition: >-
-      Estimating a quantity by simulating many random samples and averaging.
-      The error typically shrinks like $1/\sqrt{n}$.
-    see_also: [Law of large numbers]
-  - term: Law of large numbers
-    definition: The sample average of independent, identically distributed draws converges to the true expectation as the number of draws grows.

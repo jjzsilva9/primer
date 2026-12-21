@@ -42,7 +42,8 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
           {site.name}
         </a>
         <nav class="site-nav" aria-label="Main">
-          <a href={url('/')} aria-current={Astro.url.pathname === url('/') ? 'page' : undefined}>Courses</a>
+          <a href={url('/')} aria-current={Astro.url.pathname === url('/') ? 'page' : undefined}>Home</a>
+          <a href={url('/pathways/')} aria-current={Astro.url.pathname.startsWith(url('/pathways/')) ? 'page' : undefined}>Pathways</a>
           <slot name="nav" />
         </nav>
         <span class="spacer"></span>

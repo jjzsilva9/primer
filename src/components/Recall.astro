@@ -1,0 +1,31 @@
+---
+// <Recall course="earlier-course" concept="concept-id">Two-line reminder…</Recall>
+// Links back to the lesson in an earlier course that teaches the concept,
+// instead of re-teaching it. The build fails if the course doesn't teach it.
+import { getEntry } from 'astro:content';
+import { getCourseTree, getLedger } from '../lib/content';
+import { routes } from '../lib/slugs.mjs';
+import { url } from '../lib/url';
+
+interface Props { course: string; concept: string; title?: string }
+const { course, concept, title } = Astro.props;
+const where = `<Recall course="${course}" concept="${concept}">`;
+const c = await getEntry('courses', course);
+if (!c) throw new Error(`${where}: no course "${course}"`);
+const k = await getEntry('concepts', concept);
+if (!k) throw new Error(`${where}: concept "${concept}" is not in src/content/concepts.yaml`);
+const ledger = await getLedger(course);
+if (!ledger.teaches.includes(concept)) throw new Error(`${where}: course "${course}" does not teach "${concept}" (it teaches: ${ledger.teaches.join(', ') || 'nothing'})`);
+const tree = await getCourseTree(course);
+const lesson = tree.flat.find((l) => l.entry.data.teaches.includes(concept));
+const href = url(lesson ? lesson.href : routes.course(course));
+---
+<aside class="callout callout--recall">
+  <p class="callout__title">
+    <span>Recall</span> · {title ?? k.data.name}
+  </p>
+  <slot />
+  <p class="recall__src">
+    From <a href={href}>{c.data.title}{lesson ? ` → ${lesson.entry.data.title}` : ''}</a>
+  </p>
+</aside>

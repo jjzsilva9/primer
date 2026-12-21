@@ -1,0 +1,22 @@
+title: "Example: Monte Carlo simulation"
+subtitle: Step 2 of the example pathway — builds on probability to estimate things by simulation.
+description: >-
+  A one-lesson course that picks up exactly where *Example: Probability & Python*
+  stops. It assumes expectation and variance rather than re-teaching them, uses
+  `<Recall>` boxes to link back, and ends with a two-step project.
+level: beginner
+estimated_hours: 0.5
+accent: "#0f766e"
+order: 999
+tags: [simulation, numpy, example]
+prerequisites: [example-probability]
+background:
+  - Basic Python (functions, lists, loops)
+# Concept ledger: lessons declare what they teach; the course declares what it builds on.
+assumes: [python-basics, expectation]
+revisits: [variance]
+sources:
+  - title: NumPy random sampling documentation
+    url: https://numpy.org/doc/stable/reference/random/index.html
+    kind: website
+    note: Reference for the Generator API used throughout.

@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PathwayCard from '../../components/PathwayCard.astro';
+import { getPathways } from '../../lib/content';
+import { url } from '../../lib/url';
+
+const pathways = await getPathways();
+---
+<Base title="Pathways">
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/')}>Home</a><span>/</span></nav>
+      <h1 class="display">Pathways</h1>
+      <p class="lede">Ordered sequences of courses. Each course builds on the ones before it, so nothing is taught twice and nothing is assumed before it's taught.</p>
+    </header>
+    <div class="pathway-list">
+      {pathways.map((p) => <PathwayCard id={p.id} />)}
+    </div>
+    {pathways.length === 0 && <p class="muted">No pathways yet. Open Claude Code in this repo and run <code>/build-pathway</code>.</p>}
+  </div>
+</Base>

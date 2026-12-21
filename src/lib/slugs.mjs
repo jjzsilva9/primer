@@ -20,6 +20,8 @@ export function moduleParts(id) {
 }
 
 export const routes = {
+  pathways: () => '/pathways/',
+  pathway: (p) => `/pathways/${p}/`,
   home: () => '/',
   course: (c) => `/courses/${c}/`,
   lesson: (c, m, l) => `/courses/${c}/${m}/${l}/`,
