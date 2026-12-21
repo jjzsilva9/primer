@@ -4,7 +4,7 @@ import Base from '../../../../layouts/Base.astro';
 import CourseSidebar from '../../../../components/CourseSidebar.astro';
 import Progress from '../../../../components/Progress.astro';
 import { mdxComponents } from '../../../../components/mdx';
-import { getCourses, getCourseTree } from '../../../../lib/content';
+import { getCourses, getCourseTree, pathwaysForCourse } from '../../../../lib/content';
 import { routes } from '../../../../lib/slugs.mjs';
 import { url } from '../../../../lib/url';
 
@@ -20,6 +20,7 @@ const { tree, index } = Astro.props;
 const p = tree.projects[index];
 const { Content } = await render(p.entry);
 const d = p.entry.data;
+const hint = (await pathwaysForCourse(tree.course.id)).map((x) => x.pathway.data.portfolio_repo_hint).find(Boolean);
 ---
 <Base title={`${d.title} — ${tree.course.data.title}`} description={d.summary}>
   <div class="lesson-layout">
@@ -41,6 +42,10 @@ const d = p.entry.data;
         <div class="prose project-body">
           <Content components={mdxComponents} />
         </div>
+        <aside class="callout callout--tip portfolio">
+          <p class="callout__title">Keep your solution</p>
+          <p>Your code is saved only in this browser. Use <strong>Download .py</strong> on each step and commit the files to your own portfolio repository{hint ? <> (for example <code>{hint}</code>)</> : ''}.</p>
+        </aside>
         <nav class="pager" aria-label="Project navigation" style="margin-top:40px">
           {tree.projects[index - 1] && <a class="prev" href={url(tree.projects[index - 1].href)}><small>← Previous project</small><strong>{tree.projects[index - 1].entry.data.title}</strong></a>}
           <a class="next" href={url(tree.projects[index + 1]?.href ?? routes.projects(tree.course.id))}>

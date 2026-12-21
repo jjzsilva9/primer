@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCourses, getCourseTree, getPathways } from '../lib/content';
+import { routes } from '../lib/slugs.mjs';
+import { url } from '../lib/url';
+
+const trees = await Promise.all((await getCourses()).map((c) => getCourseTree(c.id)));
+const courses = trees.map((t) => ({ id: t.course.id, title: t.course.data.title, href: url(routes.course(t.course.id)), lessons: t.flat.map((l) => ({ key: l.key, minutes: l.entry.data.minutes })) }));
+const pathways = (await getPathways()).map((p) => ({ id: p.id, title: p.data.title, href: url(routes.pathway(p.id)), courses: p.data.steps.map((s) => s.course) }));
+const tests = trees.flatMap((t) => t.tests.map((x) => ({ id: x.id, title: x.entry.data.title, course: t.course.data.title, href: url(x.href) })));
+---
+<Base title="Stats">
+  <div class="wrap stats-page" data-stats={JSON.stringify({ courses, pathways, tests })}>
+    <header class="page-head">
+      <h1 class="display">Your stats</h1>
+      <p class="lede">From progress saved in this browser<span data-sync-only hidden> and your GitHub gist</span>.</p>
+    </header>
+
+    <section class="st-kpis" aria-label="Summary">
+      <div><span class="st-kpi" data-s="current">0</span><span class="label">day streak</span></div>
+      <div><span class="st-kpi" data-s="longest">0</span><span class="label">longest streak</span></div>
+      <div><span class="st-kpi" data-s="lessons">0</span><span class="label">lessons</span></div>
+      <div><span class="st-kpi" data-s="exercises">0</span><span class="label">exercises</span></div>
+      <div><span class="st-kpi" data-s="tests">0</span><span class="label">mock tests taken</span></div>
+      <div><span class="st-kpi" data-s="hours">0</span><span class="label">hours of lessons</span></div>
+      <div><span class="st-kpi" data-s="accuracy">–</span><span class="label">quiz first-try accuracy</span></div>
+      <div><span class="st-kpi" data-s="freezes">0</span><span class="label">streak freezes banked</span></div>
+    </section>
+
+    <section class="st-section">
+      <div class="st-section__head"><h2 class="display">Activity</h2><span class="muted small">Last 26 weeks</span></div>
+      <div class="st-heat-wrap"><div class="st-heat" data-heatmap role="img" aria-label="Activity heatmap"></div></div>
+      <div class="st-legend muted small"><span>Less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>More</span><span class="st-legend__freeze"><i class="is-frozen"></i>freeze used</span></div>
+      <p class="muted small">A day counts when you complete a lesson, exercise, quiz or test. Every 7 days in a row earns a freeze (2 at most), which covers one missed day.</p>
+    </section>
+
+    <section class="st-section">
+      <div class="st-section__head"><h2 class="display">Badges</h2></div>
+      <ul class="st-badges" data-badges></ul>
+    </section>
+
+    <div class="st-grid">
+      <section class="st-section">
+        <div class="st-section__head"><h2 class="display">Progress</h2></div>
+        <div data-progress-list></div>
+      </section>
+      <section class="st-section">
+        <div class="st-section__head"><h2 class="display">Mock tests</h2></div>
+        <div data-tests></div>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { load, PROGRESS_EVENT } from '../lib/progress';
+  import { summary, heatmap, level } from '../lib/stats';
+  import { SYNC_EVENT } from '../lib/sync-github';
+
+  const root = document.querySelector<HTMLElement>('[data-stats]')!;
+  const data = JSON.parse(root.dataset.stats!);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const bar = (pct: number) => `<span class="progress" style="--pct:${pct}%"><span class="progress__track"><span class="progress__fill"></span></span><span>${pct}%</span></span>`;
+
+  function render() {
+    const p = load();
+    const s = summary(p, data.courses, data.pathways);
+    const set = (k: string, v: string | number) => root.querySelectorAll(`[data-s="${k}"]`).forEach((el) => (el.textContent = String(v)));
+    set('current', s.streak.current); set('longest', s.streak.longest); set('lessons', s.lessons); set('exercises', s.exercises);
+    set('tests', s.testsTaken); set('hours', (s.minutes / 60).toFixed(1)); set('accuracy', s.accuracy === null ? '–' : `${s.accuracy}%`); set('freezes', s.streak.freezes);
+
+    const frozen = new Set(s.streak.frozenDays);
+    const cols = heatmap(p.activity, 26);
+    root.querySelector('[data-heatmap]')!.innerHTML = cols.map((col, i) => {
+      const first = new Date(col[0].date + 'T12:00:00');
+      const month = first.getDate() <= 7 ? first.toLocaleString(undefined, { month: 'short' }) : '';
+      return `<div class="st-col"><span class="st-month">${month}</span>${col.map((d) => `<i data-l="${d.future ? 'x' : level(d.count)}" class="${frozen.has(d.date) ? 'is-frozen' : ''}" title="${d.date}: ${d.count} completed${frozen.has(d.date) ? ' (freeze used)' : ''}"></i>`).join('')}</div>`;
+    }).join('');
+
+    root.querySelector('[data-badges]')!.innerHTML = s.badges.map((b) => `<li class="st-badge ${b.unlocked ? 'is-unlocked' : ''}"><span class="st-badge__icon" aria-hidden="true">${b.unlocked ? '★' : '☆'}</span><strong>${esc(b.title)}</strong><span>${esc(b.detail)}</span><span class="sr-only">${b.unlocked ? 'unlocked' : 'locked'}</span></li>`).join('');
+
+    const pct = (keys: string[]) => (keys.length ? Math.round((100 * keys.filter((k) => p.done[k]).length) / keys.length) : 0);
+    const courseKeys = (id: string) => data.courses.find((c: any) => c.id === id)?.lessons.map((l: any) => l.key) ?? [];
+    root.querySelector('[data-progress-list]')!.innerHTML = data.pathways.map((pw: any) => `
+      <div class="st-path"><a class="st-path__title" href="${pw.href}">${esc(pw.title)}</a>${bar(pct(pw.courses.flatMap(courseKeys)))}
+      <ul>${pw.courses.map((cid: string) => { const c = data.courses.find((x: any) => x.id === cid); return c ? `<li><a href="${c.href}">${esc(c.title)}</a>${bar(pct(courseKeys(cid)))}</li>` : ''; }).join('')}</ul></div>`).join('')
+      + (() => { const loose = data.courses.filter((c: any) => !data.pathways.some((pw: any) => pw.courses.includes(c.id))); return loose.length ? `<div class="st-path"><span class="st-path__title">Other courses</span><ul>${loose.map((c: any) => `<li><a href="${c.href}">${esc(c.title)}</a>${bar(pct(courseKeys(c.id)))}</li>`).join('')}</ul></div>` : ''; })();
+
+    root.querySelector('[data-tests]')!.innerHTML = data.tests.length ? data.tests.map((t: any) => {
+      const r = p.tests[t.id];
+      const h = r?.history?.length ? r.history : r ? [{ at: r.at, pct: r.best }] : [];
+      const W = 220, H = 56;
+      const pts = h.map((x: any, i: number) => `${h.length === 1 ? W / 2 : (i * W) / (h.length - 1)},${H - (x.pct / 100) * H}`).join(' ');
+      const chart = h.length ? `<svg class="st-spark" viewBox="-4 -4 ${W + 8} ${H + 8}" aria-label="Scores over time: ${h.map((x: any) => Math.round(x.pct) + '%').join(', ')}"><line x1="0" x2="${W}" y1="${H}" y2="${H}" /><polyline points="${pts}" />${h.map((x: any, i: number) => `<circle cx="${h.length === 1 ? W / 2 : (i * W) / (h.length - 1)}" cy="${H - (x.pct / 100) * H}" r="3" />`).join('')}</svg>` : '';
+      return `<div class="st-test"><div><a href="${t.href}">${esc(t.title)}</a><span class="muted small">${esc(t.course)}</span></div><div class="st-test__score">${r ? `<strong>${Math.round(r.best)}%</strong><span class="muted small">best of ${r.attempts}</span>` : '<span class="muted small">Not attempted</span>'}</div>${chart}</div>`;
+    }).join('') : '<p class="muted">No mock tests yet.</p>';
+  }
+  render();
+  window.addEventListener(PROGRESS_EVENT, render);
+  window.addEventListener(SYNC_EVENT, (e) => { const st = (e as CustomEvent).detail; root.querySelectorAll<HTMLElement>('[data-sync-only]').forEach((el) => (el.hidden = !st.user)); });
+</script>

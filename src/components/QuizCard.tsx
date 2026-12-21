@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isDone, markDone } from '../lib/progress';
+import { isDone, markDone, recordQuizFirstTry } from '../lib/progress';
 
 interface Props {
   id: string;
@@ -23,7 +23,9 @@ export default function QuizCard({ id, questionHtml, optionsHtml, answer, multi,
 
   const check = (sel: number[]) => {
     setChecked(true);
-    if (sel.length === answer.length && sel.every((s) => answer.includes(s))) {
+    const ok = sel.length === answer.length && sel.every((s) => answer.includes(s));
+    recordQuizFirstTry(id, ok);
+    if (ok) {
       markDone(key);
       setSolvedBefore(true);
     }

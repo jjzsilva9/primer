@@ -71,6 +71,8 @@ const pathways = defineCollection({
         }),
       )
       .min(1),
+    /** Optional: suggested repo name for learners' project solutions, e.g. "quant-portfolio". */
+    portfolio_repo_hint: z.string().optional(),
     /** Optional parallel strands of the pathway (e.g. maths, code, interviews). */
     strands: z
       .array(z.object({ id: kebab, name: z.string(), color: z.string().optional() }))

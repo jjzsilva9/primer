@@ -70,7 +70,7 @@ export async function getCourseTree(courseId: string) {
       return { entry, slug, id: entry.id, href: routes.test(courseId, slug) };
     });
 
-  const glossary = await getEntry('glossary', courseId);
+  const glossary = (await getCollection('glossary')).find((g) => g.id === courseId);
   const flat = modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
   const minutes = flat.reduce((s, l) => s + l.entry.data.minutes, 0);
 

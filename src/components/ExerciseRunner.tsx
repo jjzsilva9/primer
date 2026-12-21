@@ -85,6 +85,18 @@ export default function ExerciseRunner(p: Props) {
     }
   };
 
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
+  };
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([code], { type: 'text/x-python' }));
+    a.download = `${p.id}.py`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
   const reset = () => {
     if (code !== p.starter && !confirm('Replace your code with the starter code?')) return;
     onChange(p.starter);
@@ -114,6 +126,8 @@ export default function ExerciseRunner(p: Props) {
           <kbd>{isMac ? '⌘' : 'Ctrl'}↵</kbd>
         </button>
         <button className="btn btn--ghost" onClick={reset}>Reset</button>
+        <button className="btn btn--ghost" onClick={copy} title="Copy your code">{copied ? 'Copied' : 'Copy'}</button>
+        <button className="btn btn--ghost" onClick={download} title="Download your code as a .py file">Download .py</button>
         <span className="spacer" />
         {p.hintsHtml.length > 0 && (
           <button className="btn btn--ghost" onClick={() => setHintsShown((n) => Math.min(n + 1, p.hintsHtml.length))} disabled={hintsShown >= p.hintsHtml.length}>

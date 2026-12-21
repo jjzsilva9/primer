@@ -8,6 +8,7 @@ depth: overview
 estimated_hours: 1.3
 accent: "#2f45d1"
 order: 999
+portfolio_repo_hint: simulation-portfolio
 # What the learner should know before step 1 (concept ids from src/content/concepts.yaml).
 entry_assumes: [python-basics, high-school-algebra]
 strands:
