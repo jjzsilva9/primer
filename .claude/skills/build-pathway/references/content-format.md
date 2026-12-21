@@ -1,10 +1,13 @@
 # Primer content format — complete reference
 
-The zod schemas in `src/content.config.ts` are the source of truth; this file
-shows every field with working examples. The example course in
-`src/content/courses/example-probability/` uses every feature — copy from it.
+The zod schemas in `src/content.config.ts` are the source of truth. This file
+shows every field with working examples. The example pathway
+(`src/content/pathways/example-probability-to-simulation.yaml` and its two
+courses) uses every feature, so copy from it.
 
 ```
+src/content/concepts.yaml                 concept registry (shared by everything)
+src/content/pathways/<pathway-slug>.yaml  ordered list of courses
 src/content/courses/<course-slug>/
 ├── course.yaml
 ├── glossary.yaml                         (optional)
@@ -24,6 +27,77 @@ Ordering comes from the `order` field (unique within the parent).
 
 ---
 
+## concepts.yaml: the concept registry
+
+A YAML list. Every id used in `teaches`, `assumes`, `revisits` or
+`entry_assumes` must be registered here first.
+
+```yaml
+- id: conditional-probability          # kebab-case, specific, stable
+  name: Conditional probability        # shown on course and pathway pages
+  description: P(A|B), the multiplication rule and independence.
+- id: python-basics                    # entry knowledge is registered too
+  name: Python basics
+  description: Variables, functions, lists, loops.
+```
+
+Choose the grain so that roughly one concept maps to one lesson or a pair of
+lessons. `probability` is too coarse and `chapter-3` is meaningless. Group the
+file with comments per course.
+
+## The concept ledger
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `teaches` | lesson frontmatter (preferred), `module.yaml`, `course.yaml` | Concepts introduced here. Within a course, each concept is declared by one lesson or module. `course.yaml` `teaches` is the planned summary, used for draft stubs. |
+| `assumes` | `course.yaml` (usually), module, lesson | Concepts needed before starting. They must be taught by an earlier course in every pathway containing this course, or be in that pathway's `entry_assumes`. |
+| `revisits` | `course.yaml` | Concepts taught by an earlier course that this course deliberately practises again (spaced review). Use them with `<Recall>`. |
+| `prerequisites` | `course.yaml` | Course slugs to finish first. Shown as "Before this course" and "Builds on". Must not form cycles. |
+| `entry_assumes` | pathway | Concepts the learner should know before step 1. |
+
+`npm run check:content` errors if:
+- an id is unknown;
+- prerequisites form a cycle;
+- a pathway step assumes or revisits something that is neither taught by an
+  earlier step nor in `entry_assumes`;
+- two steps of the same pathway teach the same concept;
+- a course both teaches and revisits a concept.
+
+It warns if a prerequisite course isn't earlier in the pathway, or if the same
+concept is taught by two courses anywhere. `npm run ledger` prints the whole map.
+
+## pathways/<slug>.yaml
+
+```yaml
+title: Quant interview preparation
+description: >-                       # Markdown, shown on cards and the pathway page
+  Probability, statistics, mental maths and markets for trading interviews.
+level: intermediate                   # beginner | intermediate | advanced
+goal: Pass the maths and probability rounds of quant trading interviews.
+depth: solid                          # overview | solid | comprehensive
+estimated_hours: 35                   # optional; otherwise summed from courses
+accent: "#b45309"                     # optional
+order: 1                              # order on the home page
+draft: false
+entry_assumes: [high-school-algebra, python-basics]
+steps:                                # in learning order; a course may appear in several pathways
+  - course: qi-probability
+    why: Every later course leans on probability, so it comes first.
+  - course: qi-mental-maths
+    why: Speed drills once the probability rules are second nature.
+  - course: qi-markets
+    why: Applies expectation and variance to pricing and market making.
+sources:                              # what shaped the pathway as a whole
+  - title: Some Textbook
+    author: A. Author
+    url: https://example.org/book
+    kind: textbook
+    note: Chapters 1–6 shaped steps 1–2.
+```
+
+Pages: `/pathways/` and `/pathways/<slug>/`. The home page groups courses by
+pathway. Courses that aren't in any pathway appear under "Other courses".
+
 ## course.yaml
 
 ```yaml
@@ -36,9 +110,14 @@ estimated_hours: 25                             # optional
 tags: [probability, interviews]                 # optional
 accent: "#0f766e"                               # optional CSS colour for the card/header
 order: 1                                        # optional, catalogue order (default 100)
-draft: false                                    # optional, hides the course
-prerequisites:                                  # optional, Markdown strings
+draft: false                                    # optional; hides the course (use for planned stubs)
+prerequisites: [qi-probability]                 # optional, course slugs to finish first
+background:                                     # optional, free-text knowledge not covered by any course
   - Calculus (derivatives, integrals)
+# Concept ledger (ids from src/content/concepts.yaml)
+teaches: []                                     # optional summary; lessons declare where each concept is taught
+assumes: [expectation, variance, high-school-algebra]
+revisits: [conditional-probability]             # spaced review of earlier material
 sources:                                        # cite every source used to shape the course
   - title: A Practical Guide to Quantitative Finance Interviews
     author: Xinfeng Zhou
@@ -79,6 +158,8 @@ objectives:                                                     # required, 2–
   - Compute $P(A \mid B)$ from a table or tree
   - Apply Bayes' rule to a diagnostic-test problem
 draft: false                                                    # optional
+teaches: [conditional-probability, bayes-rule]                  # concept ids introduced here
+assumes: []                                                     # optional, extra lesson-specific needs
 ---
 
 Intuition paragraph...
@@ -102,7 +183,7 @@ $$
 ```
 
 Rules for MDX bodies:
-- No `import` lines needed: `Quiz`, `Exercise`, `Callout`, `Step` are injected.
+- No `import` lines needed: `Quiz`, `Exercise`, `Callout`, `Step`, `Recall` are injected.
 - The lesson title and objectives are rendered by the layout — don't repeat them as a heading. Start with prose; use `##` for sections.
 - Maths: `$...$` inline, `$$...$$` display (on their own lines). `<`, `{`, `}` inside maths are fine.
 - Outside maths and code, MDX treats `{` `}` and `<` as JSX: write `\{`, `\}`, `&lt;` if you need them literally in prose.
@@ -131,6 +212,22 @@ double backslashes: `"$\\frac{1}{2}$"`, or use `String.raw`: ``options={[String.
 ### `<Exercise id="...">`
 
 Embeds `exercises/<id>.yaml`. The id must exist (checked) and be unique across the repo.
+
+### `<Recall>`: link back instead of re-teaching
+
+```mdx
+<Recall course="qi-probability" concept="expectation">
+$\mathbb{E}[X]$ is the probability-weighted average of $X$, and it is linear:
+$\mathbb{E}[aX + bY] = a\mathbb{E}[X] + b\mathbb{E}[Y]$.
+</Recall>
+```
+
+This renders a "Recall · Expectation" box with a 1–3 sentence reminder you write
+yourself, and a link to the lesson in `course` whose frontmatter `teaches` the
+concept. The build fails if that course doesn't teach the concept. The checker
+warns if `course` is neither a prerequisite nor an earlier step in a shared
+pathway. Use it the first time a lesson leans on earlier material, and for every
+`revisits` concept. Optional `title="..."` overrides the concept name.
 
 ### `<Callout>`
 
@@ -231,6 +328,15 @@ every step should contain an `<Exercise>`. Later steps may re-include earlier
 helper functions in their starter code (each exercise runs independently).
 
 ---
+
+## Module checks and course tests
+
+Every module should end with a **check**. Use either a final short "Review" lesson
+with 3–5 `<Quiz>` blocks, or a small mock test named after the module
+(`tests/<module>-check.yaml`, 5–10 questions, 8–15 minutes, `order` matching the
+module). Include 1–2 questions that interleave earlier modules. Every course
+should end with a capstone **project** and/or a course-level mock test
+(15–30 questions).
 
 ## Mock tests — tests/<id>.yaml
 

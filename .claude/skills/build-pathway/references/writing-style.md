@@ -21,6 +21,28 @@ Use `##` section headings every few paragraphs. Use `<Callout type="tip">` for
 tricks, `"warning"` for classic pitfalls, `"insight"` for the one idea to remember.
 At most two callouts per lesson.
 
+## Connecting to earlier courses (pathway coherence)
+
+A pathway should read like one long, well-planned course rather than a stack
+of separate books.
+
+- **Never re-teach** what an earlier course in the pathway teaches. At the first
+  point a lesson relies on it, add a `<Recall course="…" concept="…">` with a
+  1–3 sentence reminder in the *new* context. Then move on. Learners who need more
+  follow the link.
+- **Name the bridge.** Open each course's first lesson by saying what it builds on
+  and what it adds ("You can already compute expectations by hand. Now the computer
+  does the averaging."). The pathway step's `why` and the course `description` say
+  the same in one line.
+- **Reuse notation, examples and running datasets** from earlier courses where
+  natural. Continuity helps memory. Introduce new notation explicitly.
+- **Spaced review.** For each `revisits` concept, add a short `<Recall>` and a
+  couple of questions or exercise tests that need it in the new setting. Module
+  checks and course mock tests should include some interleaved questions from
+  earlier courses (about 1 in 5).
+- **Look ahead sparingly.** It's fine to say "we'll prove this in *Course X*", but
+  don't depend on later material. The ledger check will catch it.
+
 ## Voice
 
 - Concise, direct, second person ("you"). British or American spelling consistently

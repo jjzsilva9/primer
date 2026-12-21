@@ -1,13 +1,20 @@
 # Primer — notes for Claude Code
 
 Primer is a static course website (Astro + MDX + React islands) plus a Claude Code
-skill (`/build-course`) that generates course content into it. Courses are plain
-files under `src/content/courses/`; the site, checkers and deploy workflow pick
-them up automatically. There is no backend: progress lives in `localStorage`.
+skill (`/build-pathway`) that generates content into it. Content is organised as
+**pathways → courses → modules → lessons**. A pathway is an ordered list of
+courses that build on each other. A **concept ledger** (`teaches` / `assumes` /
+`revisits`, with ids from `src/content/concepts.yaml`) makes sure nothing is
+taught twice or assumed before it's taught. Everything is plain files under
+`src/content/`. There is no backend: progress lives in `localStorage`.
 
-To generate a course, use the **build-course** skill
-(`.claude/skills/build-course/SKILL.md`). Full authoring reference with examples:
-`.claude/skills/build-course/references/content-format.md`.
+Users clone once and rerun the skill whenever they want to learn something new.
+Each run adds pathways and courses, reusing existing courses where they fit.
+
+- To create or extend content, use the **build-pathway** skill (`.claude/skills/build-pathway/SKILL.md`).
+- Sizing and splitting sources: `.claude/skills/build-pathway/references/structuring.md`.
+- File formats with examples: `.claude/skills/build-pathway/references/content-format.md`.
+- Plans live in `course-plans/pathways/*.md` (with a status table, the hand-off between sessions) and `course-plans/courses/*.md`.
 
 ## Commands
 
@@ -17,7 +24,9 @@ To generate a course, use the **build-course** skill
 | `npm run dev` | Dev server at `http://localhost:4321/primer/` (note the base path). |
 | `npm run build` | Static build into `dist/`. Fails on any schema error or bad `<Quiz>`/`<Exercise>` props. |
 | `npm run preview` | Serve `dist/` locally. |
-| `npm run check:content` | `astro sync` (zod schema validation) + `scripts/check-content.mjs` (duplicate orders, slug clashes, missing exercise ids, broken internal links, glossary anchors). |
+| `npm run check:content` | `astro sync` (zod schema validation) + `scripts/check-content.mjs` (duplicate orders, slug clashes, missing exercise ids, broken internal links, glossary anchors, **concept ledger**: unknown concepts/courses, prerequisite cycles, pathway ordering, concepts taught twice, `<Recall>` targets). |
+| `npm run ledger` | Same checks, plus a printout of every pathway, its courses and what each teaches/assumes/revisits. **Run this first** before planning new content. |
+| `npm run sources:toc` | Print the table of contents of each PDF in `sources/` (git-ignored; for planning only). |
 | `npm run check:exercises [-- id ...]` | Runs every exercise with local `python3`: the solution must pass all tests and the starter must fail at least one. Needs `pip install numpy pandas scipy` (add `--break-system-packages` on Debian/Ubuntu system Python). `PYTHON=...` picks the interpreter. |
 | `npm run check` | All of the above, in order. Run before every commit that touches content. |
 
@@ -27,6 +36,8 @@ To generate a course, use the **build-course** skill
 site.config.mjs                 site name, tagline, default base path (/primer), Pyodide URL, exercise timeout
 astro.config.mjs                MDX, React, remark-math + rehype-katex, Shiki dual themes, base-path link rewriting
 src/content.config.ts           zod schemas for every content type (source of truth for fields)
+src/content/concepts.yaml       concept registry (ids used by the ledger)
+src/content/pathways/<p>.yaml   pathways: ordered course steps
 src/content/courses/<course>/   one folder per course (see "Content model")
 src/components/
   Quiz.astro / QuizCard.tsx           <Quiz> (validated at build, rendered with KaTeX, React island)
@@ -34,37 +45,56 @@ src/components/
   CodeEditor.tsx                      CodeMirror 6 wrapper (Python, Ctrl/Cmd+Enter runs)
   MockTest.tsx                        timed tests: MCQ + numeric with tolerance, review screen
   Callout.astro, Step.astro           prose helpers (<Step> = numbered project step)
+  Recall.astro                        <Recall course concept> — reminder box linking to the lesson that taught it
+  PathwayCard.astro                   pathway with its courses as a connected track (home, /pathways/)
   mdx.ts                              components injected into every MDX file (no imports needed)
   CourseSidebar.astro, Progress.astro, Check.astro
 src/lib/
   slugs.mjs          URL rules, shared with scripts/ (strip "NN-" prefixes; route builders)
-  content.ts         getCourseTree(): modules → lessons, projects, tests, glossary
+  content.ts         getCourseTree(), getLedger(), getPathwayTree(), pathwaysForCourse(), getTeachers()
   markdown.ts        md()/mdInline(): Markdown + $KaTeX$ for strings from YAML/props
   harness.py         Python test harness — used by BOTH the browser and check:exercises
   python-runner.ts   Pyodide in a Web Worker, lazy CDN load, timeout → worker restart
   progress.ts        localStorage progress store (try/catch everywhere), streaks
   progress-ui.ts     hydrates data-progress / data-done-key / data-streak markup
   rehype-base-links.mjs  prefixes root-relative links in MDX with the base path
-src/pages/          index, courses/[course]/{index, [module]/[lesson], projects/, tests/, glossary}
-scripts/            check-content.mjs, check-exercises.mjs
+src/pages/          index, pathways/{index,[pathway]}, courses/[course]/{index, [module]/[lesson], projects/, tests/, glossary}
+scripts/            check-content.mjs (+ --ledger), check-exercises.mjs, pdf-toc.py
 .github/workflows/deploy.yml   checks + build + GitHub Pages deploy (base path auto-detected)
-course-plans/       plan files written by /build-course before generating content
+course-plans/       pathways/<p>.md (plan + status table + coverage), courses/<c>.md (detailed course plans)
+sources/            user-supplied PDFs/notes for planning — git-ignored except README (copyright)
 ```
 
 ## Content model
 
 ```
+src/content/concepts.yaml           - {id, name, description}   (every ledger id must be registered)
+src/content/pathways/<slug>.yaml    title, description, level, goal, depth, estimated_hours, accent, order, draft,
+                                    entry_assumes[], steps[{course, why}], sources[]
 src/content/courses/<course-slug>/
-  course.yaml                       title, subtitle, description, level, estimated_hours, tags, accent, order, prerequisites, sources[]
+  course.yaml                       title, subtitle, description, level, estimated_hours, tags, accent, order, draft,
+                                    prerequisites[course slugs], background[free text], teaches[], assumes[], revisits[], sources[]
   glossary.yaml                     optional; terms: [{term, definition, see_also[]}]
-  modules/<NN-module>/module.yaml   title, order, description
-  modules/<NN-module>/<NN-lesson>.mdx   frontmatter: title, order, minutes, summary, objectives[] (≥1), draft
+  modules/<NN-module>/module.yaml   title, order, description, teaches[], assumes[]
+  modules/<NN-module>/<NN-lesson>.mdx   frontmatter: title, order, minutes, summary, objectives[] (≥1), draft, teaches[], assumes[]
   exercises/<exercise-id>.yaml      title, prompt, difficulty, starter, solution, tests[{name, code, hidden}], hints[], packages[]
   projects/<NN-project>.mdx         frontmatter: title, order, summary, difficulty, minutes, skills[]; body uses <Step> + <Exercise>
   tests/<test-id>.yaml              title, description, order, duration_minutes, pass_mark, shuffle, questions[] (mcq | numeric)
 ```
 
-Rules that the checkers enforce:
+Ledger rules (`check:content`):
+
+- A course's ledger = `course.yaml` + its modules + its lessons. Each concept is
+  declared as taught in one place within a course, preferably the lesson.
+- In a pathway, step *n*'s `assumes` and `revisits` must be taught by steps < *n*
+  or listed in `entry_assumes`. No concept is taught by two steps. A later course
+  practising an earlier concept lists it in `revisits`.
+- `prerequisites` must exist and be acyclic. Pathways should order them earlier (warning).
+- Draft courses (`draft: true`) are planned stubs. They are hidden on the site and
+  shown as "coming soon" in pathways, but still ledger-checked.
+- A course can be a step in several pathways (shared course).
+
+Other rules that the checkers enforce:
 
 - Course folder = URL slug, kebab-case. Module/lesson/project files may have an
   `NN-` prefix for sorting; it is stripped from URLs. Ordering comes from `order`
@@ -86,6 +116,7 @@ Rules that the checkers enforce:
 <Exercise id="exercise-file-name" />
 <Callout type="note|tip|warning|insight" title="Optional">Markdown</Callout>
 <Step title="...">...</Step>   {/* projects only */}
+<Recall course="earlier-course" concept="concept-id">1–3 sentence reminder</Recall>
 ```
 
 Maths: `$inline$` and `$$display$$` in MDX bodies and in every YAML/prop string.
@@ -109,4 +140,5 @@ Keep tests deterministic (seed RNGs) and fast (< 1 s each).
 - Design tokens are CSS variables in `src/styles/global.css` (light + dark).
   Reuse classes (`.btn`, `.pill`, `.callout`, `.side-card`) rather than inventing new ones.
 - After changing components or content: `npm run check`.
-- Content must be original writing — see the copyright rule in the skill.
+- Content must be original writing (see the copyright rule in the skill). Never commit `sources/` files.
+- Don't name other learning platforms in the site UI or README.

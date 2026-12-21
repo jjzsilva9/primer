@@ -1,9 +1,12 @@
 # Primer
 
-**Build your own interactive course website with Claude Code.**
-Tell Claude what you want to learn, and which textbooks or university courses to
-base it on, and it generates a complete course: lessons with maths, quizzes,
-Python exercises that run in the browser, guided projects and timed mock tests.
+**Build your own interactive learning site with Claude Code.**
+Tell Claude what you want to learn, how deep to go, and which textbooks or
+university courses to base it on. It plans a **learning pathway**: an ordered
+sequence of courses that build on each other. Then it generates them, with
+lessons with maths, quizzes, Python exercises that run in the browser, guided
+projects and timed mock tests. Clone once and come back whenever you want to
+learn something new. Each run adds to the same site, reusing what's already there.
 It deploys as a free static site on GitHub Pages.
 
 Primer is free and open source: you own the content and the site, and you can
@@ -13,6 +16,8 @@ point it at any subject.
 
 ## Features
 
+- **Pathways**: ordered sequences of courses with a visual route, overall and per-course progress, and a "next up" course. A course can belong to several pathways.
+- **Coherence checks**: every course declares the concepts it `teaches`, `assumes` and `revisits`. The checker guarantees that, within a pathway, nothing is taught twice and nothing is assumed before an earlier course teaches it. Lessons link back to earlier courses with `<Recall>` boxes instead of re-explaining.
 - **Lessons** in MDX with KaTeX maths, syntax-highlighted code, callouts, learning objectives, prev/next navigation and a course sidebar.
 - **Quizzes**: single or multiple answer, instant feedback, explanations.
 - **In-browser Python exercises**: CodeMirror 6 editor + [Pyodide](https://pyodide.org) (NumPy, pandas, SciPy available), hidden auto-graded tests with per-test results, progressive hints, reveal solution, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> to run. Code runs in a Web Worker with a timeout, so infinite loops don't freeze the page.
@@ -23,7 +28,7 @@ point it at any subject.
 - Light/dark mode, responsive, accessible, fonts bundled, no external requests except Pyodide (loaded only when an exercise needs it).
 - **Validation tooling**: zod schemas for every content file, a link/id checker, and an exercise checker that proves every reference solution passes its tests and every starter fails them.
 
-## Quick start: generate a course with Claude Code
+## Quick start: generate a pathway with Claude Code
 
 ```bash
 git clone https://github.com/jjzsilva9/primer.git my-course
@@ -36,18 +41,29 @@ claude
 Then in Claude Code:
 
 ```
-/build-course I want to learn options pricing for quant interviews, based on
-Hull's "Options, Futures and Other Derivatives" and MIT 18.S096. About 20 hours.
+/build-pathway I want to learn options pricing for quant interviews, based on
+Hull's "Options, Futures and Other Derivatives" and MIT 18.S096.
 ```
 
-The **build-course** skill (`.claude/skills/build-course/`) will:
+The **build-pathway** skill (`.claude/skills/build-pathway/`) will:
 
-1. ask a few questions (level, goals, time budget, sources);
-2. research the sources to decide scope and order;
-3. write a plan to `course-plans/<slug>.md` and wait for your approval;
-4. generate the course module by module;
-5. run `npm run check:content`, `npm run check:exercises` and `npm run build`, fixing problems until everything passes;
-6. optionally remove the example course and explain deployment.
+1. read what's already in the repo (`npm run ledger`), so it can reuse courses instead of duplicating them;
+2. ask about your goal, background, the **depth** you want, the strands to cover (theory, programming, interview drill…), your time budget and your sources:
+   - **Overview**: 1 course, about 5 hours
+   - **Solid**: 3–5 courses, about 20–40 hours
+   - **Comprehensive**: 6–12 courses, 100+ hours
+3. split the sources into courses and modules. A textbook becomes several courses, and overlapping books are merged by topic rather than stacked;
+4. write a pathway plan to `course-plans/pathways/<slug>.md` and wait for your approval. The plan includes each course's concepts, how it builds on the previous one, and a coverage table showing which chapter goes where and what's skipped;
+5. build the courses **one at a time**, validating each with `npm run check:content`, `npm run check:exercises` and `npm run build`;
+6. record progress in the plan's status table. Big pathways span several sessions: say **"continue my pathway"** to build the next course.
+
+Later you can say things like *"add a module on stochastic calculus to the
+options course"*, *"I want to learn ML now"* (it reuses your existing probability
+course) or *"I've put a new textbook in `sources/`"*.
+
+You can drop PDFs of textbooks or notes into `sources/` for Claude to read while
+planning (`npm run sources:toc` extracts their contents pages). That folder is
+git-ignored, so copyrighted files are never committed or published.
 
 Content is always **original writing**. Textbooks and courses you name shape
 the syllabus and appear as cited further reading. Their text and problems are
@@ -66,22 +82,25 @@ npm run dev       # http://localhost:4321/primer/
 | `npm run dev` | Development server with hot reload |
 | `npm run build` | Build the static site into `dist/` |
 | `npm run preview` | Serve the built site |
-| `npm run check:content` | Validate schemas, ids, ordering and internal links |
+| `npm run check:content` | Validate schemas, ids, ordering, internal links and the pathway/concept ledger |
+| `npm run ledger` | Print every pathway with what each course teaches, assumes and revisits |
+| `npm run sources:toc` | Print the table of contents of PDFs in `sources/` |
 | `npm run check:exercises` | Run every exercise with local `python3`: solution must pass, starter must fail. Needs `numpy pandas scipy` installed. Filter with `npm run check:exercises -- <id>` |
 | `npm run check` | All checks plus a build |
 
 ## Writing content by hand
 
-Everything lives in `src/content/courses/<course>/`:
-
 ```
-course.yaml                         title, description, level, sources...
+src/content/concepts.yaml           registry of concept ids used by the ledger
+src/content/pathways/<slug>.yaml    title, goal, entry_assumes, steps: [{course, why}]
+src/content/courses/<course>/
+  course.yaml                       title, description, level, prerequisites, assumes, revisits, sources...
 glossary.yaml                       optional
-modules/01-basics/module.yaml       module title + order
-modules/01-basics/01-intro.mdx      a lesson (frontmatter + MDX)
-exercises/my-exercise.yaml          starter, solution, tests, hints
-projects/01-my-project.mdx          <Step> + <Exercise> blocks
-tests/my-test.yaml                  timed mock test
+  modules/01-basics/module.yaml     module title + order
+  modules/01-basics/01-intro.mdx    a lesson (frontmatter with objectives and `teaches`, then MDX)
+  exercises/my-exercise.yaml        starter, solution, tests, hints
+  projects/01-my-project.mdx        <Step> + <Exercise> blocks
+  tests/my-test.yaml                timed mock test
 ```
 
 In lessons you can use, with no imports:
@@ -95,11 +114,16 @@ $$ \mathbb{E}[X] = \sum_x x\,P(X = x) $$
 <Exercise id="my-exercise" />
 
 <Callout type="tip">Use the complement for "at least one" questions.</Callout>
+
+<Recall course="probability-basics" concept="expectation">
+A one-line reminder, linked to the lesson that taught it.
+</Recall>
 ```
 
 The full reference, with every field and an example of each component, is in
-[`.claude/skills/build-course/references/content-format.md`](.claude/skills/build-course/references/content-format.md).
-The example course (`src/content/courses/example-probability/`) uses every feature.
+[`.claude/skills/build-pathway/references/content-format.md`](.claude/skills/build-pathway/references/content-format.md).
+The example pathway (`src/content/pathways/example-probability-to-simulation.yaml`)
+has two tiny courses that use every feature between them.
 [`CLAUDE.md`](CLAUDE.md) describes the architecture.
 
 ## Deploying to GitHub Pages
@@ -122,10 +146,13 @@ BASE_PATH=/ SITE_URL=https://learn.example.com npm run build
 
 1. Fork or clone the repo, or use it as a template, and give it a new name.
 2. Edit `site.config.mjs`: `name`, `tagline`, `basePath` (`/<your-repo>`), `siteUrl`, `repoUrl`.
-3. Generate your course with `/build-course`, or write it by hand.
-4. Remove the example course when you no longer need it:
+3. Generate pathways with `/build-pathway`, or write them by hand.
+4. Remove the example pathway when you no longer need it:
    ```bash
-   rm -rf src/content/courses/example-probability course-plans/example-probability.md
+   rm -rf src/content/pathways/example-probability-to-simulation.yaml \
+     src/content/courses/example-probability src/content/courses/example-monte-carlo \
+     course-plans/pathways/example-* course-plans/courses/example-*
+   # then delete the example concepts from src/content/concepts.yaml
    npm run check
    ```
 5. Deploy as above. Colours and fonts are CSS variables at the top of `src/styles/global.css`.
@@ -135,6 +162,7 @@ BASE_PATH=/ SITE_URL=https://learn.example.com npm run build
 - **Astro 5** static site with content collections. Every YAML/MDX file is checked against zod schemas in `src/content.config.ts`, so bad content fails the build with the file and field named.
 - **React islands** for the quiz, exercise runner and mock test. Everything else is static HTML.
 - **Pyodide** loads from `cdn.jsdelivr.net` only when a learner first interacts with an exercise. It runs in a Web Worker, imports such as NumPy are auto-installed, and the same Python harness (`src/lib/harness.py`) grades code in the browser and in `check:exercises`.
+- **Pathways and the concept ledger**: `src/content/concepts.yaml` holds the shared vocabulary of concepts. Lessons declare what they `teach`, and courses declare what they `assume` and `revisit`. `scripts/check-content.mjs` walks each pathway in order and fails if a course assumes something no earlier course teaches, if two courses teach the same thing, or if course prerequisites form a cycle.
 - **Progress** is a small JSON object in `localStorage` (`src/lib/progress.ts`). Every storage access is wrapped in try/catch, so private browsing just means progress isn't saved.
 
 ## Limitations
@@ -142,6 +170,7 @@ BASE_PATH=/ SITE_URL=https://learn.example.com npm run build
 - Exercises are Python only, and graded in the learner's browser, so a determined learner can read the tests and solutions in the page source. This is for self-study, not assessed exams.
 - The first exercise run downloads Pyodide (~10 MB, plus packages), so it needs an internet connection and takes a few seconds.
 - Progress doesn't sync between devices or browsers.
+- The coherence checks are only as good as the declared concepts: they check the ledger, not the prose. The skill keeps the two in sync, and you should review the plans.
 
 ## Licence
 
