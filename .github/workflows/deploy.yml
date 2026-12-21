@@ -41,6 +41,9 @@ jobs:
       - name: Check exercises (solutions pass, starters fail)
         run: npm run check:exercises
 
+      - name: Unit tests
+        run: npm test
+
       - name: Configure Pages
         id: pages
         if: github.event_name != 'pull_request'

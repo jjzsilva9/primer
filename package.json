@@ -13,7 +13,10 @@
     "check:exercises": "node scripts/check-exercises.mjs",
     "check": "npm run check:content && npm run check:exercises && npm run build",
     "ledger": "node scripts/check-content.mjs --ledger",
-    "sources:toc": "python3 scripts/pdf-toc.py"
+    "sources:toc": "python3 scripts/pdf-toc.py",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/sync.e2e.mjs",
+    "setup:sync": "node scripts/setup-sync.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
@@ -44,12 +47,15 @@
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "unist-util-visit": "^5.2.0",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^5.9.3"
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

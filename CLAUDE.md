@@ -6,7 +6,8 @@ skill (`/build-pathway`) that generates content into it. Content is organised as
 courses that build on each other. A **concept ledger** (`teaches` / `assumes` /
 `revisits`, with ids from `src/content/concepts.yaml`) makes sure nothing is
 taught twice or assumed before it's taught. Everything is plain files under
-`src/content/`. There is no backend: progress lives in `localStorage`.
+`src/content/`. There is no backend: progress lives in `localStorage`, optionally synced to a
+learner's own GitHub gist through a tiny Cloudflare Worker each site owner deploys.
 
 Users clone once and rerun the skill whenever they want to learn something new.
 Each run adds pathways and courses, reusing existing courses where they fit.
@@ -29,6 +30,8 @@ Each run adds pathways and courses, reusing existing courses where they fit.
 | `npm run sources:toc` | Print the table of contents of each PDF in `sources/` (git-ignored; for planning only). |
 | `npm run check:exercises [-- id ...]` | Runs every exercise with local `python3`: the solution must pass all tests and the starter must fail at least one. Needs `pip install numpy pandas scipy` (add `--break-system-packages` on Debian/Ubuntu system Python). `PYTHON=...` picks the interpreter. |
 | `npm run check` | All of the above, in order. Run before every commit that touches content. |
+| `npm test` / `npm run test:e2e` | Unit tests (merge, stats, worker) / browser test of sign-in and sync with mocks. |
+| `npm run setup:sync` | Deploy the sync worker and create the GitHub App (site owner, once). |
 
 ## Layout
 
@@ -166,6 +169,30 @@ text) and import it in `Base.astro`; create
 inside `<div class="pv pv--<id>">`. Self-host any new font with fontsource
 (`src/styles/fonts.css`). Check home, pathway, lesson and mock-test pages in
 light, dark and at 390px wide.
+
+## Progress, sync and stats
+
+- `src/lib/progress-schema.ts`: versioned zod schema (`version: 2`) for one site's
+  progress (`done`, `tests` with score history, per-day `activity`, `quizFirstTry`,
+  `prefs`), plus the multi-site gist file. `parseProgress` never throws and
+  tolerates old formats and ids for content that no longer exists.
+- `src/lib/progress-merge.ts`: pure merge rules (union completions, max scores,
+  per-day max activity, newest prefs). Unit-tested in `tests/merge.test.ts`.
+- `src/lib/progress-store.ts`: the storage interface. It has `get`, `update`,
+  `mergeIn`, `subscribe` and `registerBackend`. localStorage is the synchronous
+  cache, and remote backends plug in here.
+- `src/lib/progress.ts`: the API components use (`markDone`, `recordTest`, …).
+- `src/lib/sync-github.ts` + `src/lib/sync-ui.ts`: the optional GitHub sign-in
+  (popup → `sync-worker/` → postMessage) and the gist backend. Writes are debounced
+  by 5 s, flushed when the tab is hidden, and always re-read and merged before
+  writing. Exercise code is never synced.
+- `sync-worker/`: the Cloudflare Worker (`/login`, `/callback`, `/refresh`).
+  `scripts/setup-sync.mjs` deploys it and creates the GitHub App from a manifest.
+  The public values live in `site.config.mjs` → `sync`.
+- `src/lib/stats.ts` + `src/pages/stats.astro`: streaks (7 active days in a row
+  earn a freeze, at most 2), the 26-week heatmap, totals and badges.
+- Tests: `npm test` (vitest, unit) and `npm run test:e2e` (Playwright with a
+  mocked Worker and GitHub API).
 
 ## Conventions
 

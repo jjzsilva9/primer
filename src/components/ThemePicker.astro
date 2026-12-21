@@ -1,5 +1,7 @@
 ---
 import { THEMES } from '../lib/themes.mjs';
+import site from '../../site.config.mjs';
+const syncOn = Boolean(site.sync.workerUrl);
 ---
 <div class="picker" id="picker">
   <button class="icon-btn" type="button" id="picker-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker-panel" aria-label="Appearance: theme and light/dark mode">
@@ -23,10 +25,27 @@ import { THEMES } from '../lib/themes.mjs';
       <button type="button" role="radio" aria-checked="false" data-set-mode="dark">Dark</button>
       <button type="button" role="radio" aria-checked="false" data-set-mode="system">System</button>
     </div>
+    {syncOn && (
+      <div class="sync-box" data-sync-box>
+        <p class="label picker__label">Sync</p>
+        <div data-sync-when="signed-out">
+          <p class="sync-box__text">Sign in to keep your progress in a private GitHub gist and pick it up on any device.</p>
+          <button type="button" class="btn btn--primary btn--sm" data-sync-signin>Sign in with GitHub</button>
+          <p class="sync-box__fine">Primer asks only for permission to create and edit your gists. It stores your progress and theme, not your exercise code.</p>
+        </div>
+        <div data-sync-when="signed-in" hidden>
+          <p class="sync-box__text">Signed in as <strong data-sync-user></strong>. <span data-sync-status></span></p>
+          <p class="sync-box__fine"><a data-sync-gist href="https://gist.github.com/" target="_blank" rel="noopener">Open your progress gist</a> · signing out removes the token from this browser.</p>
+          <button type="button" class="btn btn--sm" data-sync-signout>Sign out</button>
+        </div>
+        <p class="sync-box__msg" data-sync-message hidden></p>
+      </div>
+    )}
   </div>
 </div>
 <script>
   // Theme + mode persist in localStorage; the inline script in Base.astro applies them before first paint.
+  import { update, subscribe } from '../lib/progress-store';
   const root = document.documentElement;
   const btn = document.getElementById('picker-btn')!;
   const panel = document.getElementById('picker-panel')!;
@@ -60,7 +79,14 @@ import { THEMES } from '../lib/themes.mjs';
     const m = (e.target as Element).closest<HTMLElement>('[data-set-mode]');
     if (t) { root.dataset.theme = t.dataset.setTheme!; set('primer:theme-name', t.dataset.setTheme!); }
     if (m) { set('primer:mode', m.dataset.setMode!); root.dataset.mode = resolve(m.dataset.setMode!); }
+    if (t || m) update((p) => { p.prefs = { theme: root.dataset.theme, mode: get('primer:mode') ?? 'system', updatedAt: new Date().toISOString() }; });
     sync();
+  });
+  // Preferences arriving from another device (via sync) apply here too.
+  subscribe((p) => {
+    const t = p.prefs.theme, m = p.prefs.mode;
+    if (t && t !== root.dataset.theme && document.querySelector(`[data-set-theme="${t}"]`)) { root.dataset.theme = t; set('primer:theme-name', t); }
+    if (m && m !== (get('primer:mode') ?? 'system')) { set('primer:mode', m); root.dataset.mode = resolve(m); }
   });
   mq.addEventListener('change', () => { if ((get('primer:mode') ?? 'system') === 'system') { root.dataset.mode = resolve('system'); sync(); } });
 </script>

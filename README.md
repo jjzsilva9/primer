@@ -24,7 +24,8 @@ point it at any subject.
 - **Projects**: multi-step builds where each step is a graded exercise.
 - **Mock tests**: timed, with countdown, question navigator and flags, multiple-choice and **numeric answers with tolerance** (fractions like `3/8` accepted) for mental maths and interview practice, scored review at the end.
 - **Glossary** per course.
-- **Progress tracking** in `localStorage` only: completed lessons, solved quizzes and exercises, best test scores, progress bars and a daily streak. No accounts, no backend, no tracking.
+- **Progress tracking**: completed lessons, solved quizzes and exercises, best test scores, progress bars and a daily streak. Progress is saved in the browser by default. Learners can optionally **sign in with GitHub** to sync it to a private gist (see "Sign-in and sync"), or export and import it as a JSON file.
+- **Stats page**: an activity heatmap, current and longest streak (with streak freezes), totals, quiz first-try accuracy, mock-test scores over time, progress per pathway and course, and milestone badges.
 - **Six themes, each in light and dark**: Textbook, Terminal, Metro, Trail, Notebook and Brutalist. Learners pick one from the palette button in the header, and the choice is saved in their browser. The themes differ in more than colour: each has its own typography, components and pathway view. For example, Textbook shows a table of contents, Metro draws a route map with one line per strand, and Trail shows a winding path with a daily goal.
 - Responsive and accessible, with fonts bundled. The only external request is Pyodide, which loads only when an exercise needs it.
 - **Validation tooling**: zod schemas for every content file, a link/id checker, and an exercise checker that proves every reference solution passes its tests and every starter fails them.
@@ -88,6 +89,9 @@ npm run dev       # http://localhost:4321/primer/
 | `npm run sources:toc` | Print the table of contents of PDFs in `sources/` |
 | `npm run check:exercises` | Run every exercise with local `python3`: solution must pass, starter must fail. Needs `numpy pandas scipy` installed. Filter with `npm run check:exercises -- <id>` |
 | `npm run check` | All checks plus a build |
+| `npm test` | Unit tests: progress merging, streaks and stats, the sync worker |
+| `npm run test:e2e` | Browser test of sign-in and gist sync, against a mocked Worker and GitHub API (set `CHROME_PATH` to use an installed Chrome) |
+| `npm run setup:sync` | Set up GitHub sign-in and sync (see below) |
 
 ## Writing content by hand
 
@@ -174,6 +178,41 @@ Click the palette icon in the header to choose a theme and light, dark or system
 For the Metro map, give a pathway `strands` (id, name, optional colour) and give
 each step a `strand`. To add your own theme, see "Themes" in [`CLAUDE.md`](CLAUDE.md).
 
+## Sign-in and sync (optional)
+
+By default, progress lives in the learner's browser. If you want learners to
+keep progress across devices, run one command and click twice in your
+browser. Learners can then **Sign in with GitHub**: their progress (lessons,
+exercises, test scores, activity, theme) is saved in **one private gist on
+their own GitHub account**, named `primer-progress.json`. That gist can hold
+progress for any number of Primer sites, so anyone who publishes a Primer
+course can let other people take it and keep their progress.
+
+```bash
+npm run setup:sync
+```
+
+What the script does (it is safe to re-run):
+
+1. **Cloudflare**: checks that `wrangler` is logged in. If it isn't, it opens Cloudflare in your browser (**click 1: Allow**). Then it deploys `sync-worker/`, a small Worker with no storage, to `primer-sync-<repo>.<you>.workers.dev`. If your account doesn't have a workers.dev subdomain yet, the script tells you where to pick one.
+2. **GitHub**: opens a page that submits a GitHub App *manifest* (**click 2: Create GitHub App**). The app asks for a single permission, **Gists: read & write**. It has no webhooks and is public, so other learners can authorise it. The script swaps GitHub's one-time code for the app's client ID and secret.
+3. Stores the client ID, client secret and your site's origin as **Worker secrets**, then redeploys.
+4. Writes the public values (worker URL, client ID, app slug) into `site.config.mjs`. Commit and push that file. The client secret never goes into the repo.
+
+To remove everything, run `npm run setup:sync -- --teardown`. It deletes the Worker, clears the config and tells you where to delete the GitHub App.
+
+**Cost:** nothing. Cloudflare's free Workers plan allows 100,000 requests a day, and sign-in uses a couple of requests per learner per day.
+
+**Security and privacy:**
+- Each site owner runs their own Worker and GitHub App. There is no shared Primer service.
+- The Worker only exchanges OAuth codes and refresh tokens. It stores nothing and logs nothing.
+- The Worker hands tokens only to your site's origin, via `postMessage` restricted to that origin. Its `/refresh` endpoint only accepts requests from that origin (CORS allowlist).
+- Learner tokens are GitHub App user tokens that expire, are limited to gists, and are kept in the learner's browser. Signing out removes them from the browser. Learners can revoke access at any time in GitHub → Settings → Applications.
+- **Exercise code is not synced.** It stays in the browser. Exercises have **Copy** and **Download .py** buttons, and projects remind learners to commit their solutions to their own portfolio repository. A pathway can suggest a repository name with `portfolio_repo_hint`.
+
+The footer has **Export progress** and **Import**, which work with or without
+sign-in. Use them to move progress between browsers or to keep a backup.
+
 ## How it works
 
 - **Astro 5** static site with content collections. Every YAML/MDX file is checked against zod schemas in `src/content.config.ts`, so bad content fails the build with the file and field named.
@@ -186,7 +225,7 @@ each step a `strand`. To add your own theme, see "Themes" in [`CLAUDE.md`](CLAUD
 
 - Exercises are Python only, and graded in the learner's browser, so a determined learner can read the tests and solutions in the page source. This is for self-study, not assessed exams.
 - The first exercise run downloads Pyodide (~10 MB, plus packages), so it needs an internet connection and takes a few seconds.
-- Progress doesn't sync between devices or browsers.
+- Without sign-in, progress doesn't sync between devices. Export and import still work.
 - The coherence checks are only as good as the declared concepts: they check the ledger, not the prose. The skill keeps the two in sync, and you should review the plans.
 
 ## Licence

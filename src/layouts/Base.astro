@@ -53,6 +53,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
         </a>
         <nav class="site-nav" aria-label="Main">
           <a href={url('/pathways/')} aria-current={Astro.url.pathname.startsWith(url('/pathways/')) ? 'page' : undefined}>Pathways</a>
+          <a href={url('/stats/')} aria-current={Astro.url.pathname.startsWith(url('/stats/')) ? 'page' : undefined}>Stats</a>
           <slot name="nav" />
         </nav>
         <span class="spacer"></span>
@@ -60,6 +61,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2-1 5-2.6 6.8C7.8 10.6 6 12.5 6 15.5A6 6 0 0 0 18 15.5c0-2.4-1-4.3-2.4-5.7.1 1.6-.5 2.8-1.6 3.4.5-3.6-.6-7.6-2-11.2Z"/></svg>
           <span data-streak>0</span><span class="sr-only"> day streak</span>
         </span>
+        {site.sync.workerUrl && <button type="button" class="btn btn--sm sync-head" data-sync-head>Sign in</button>}
         <ThemePicker />
       </div>
     </header>
@@ -68,14 +70,19 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <span>{site.name} · progress is saved only in this browser</span>
+        <span data-sync-footer>{site.name} · progress is saved in this browser</span>
         <span class="spacer"></span>
-        <button class="linkish" type="button" data-reset-progress>Reset progress</button>
+        <button class="linkish" type="button" data-export-progress>Export progress</button>
+        <button class="linkish" type="button" data-import-progress>Import</button>
+        <input type="file" accept="application/json,.json" data-import-file hidden />
+        <button class="linkish" type="button" data-reset-progress>Reset</button>
         {site.repoUrl && <a href={site.repoUrl}>Source on GitHub</a>}
       </div>
     </footer>
+    <div data-sync-config={site.sync.workerUrl} hidden></div>
     <script>
       import '../lib/progress-ui';
+      import '../lib/sync-ui';
     </script>
   </body>
 </html>

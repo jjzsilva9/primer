@@ -1,0 +1,9 @@
+# Primer sync worker. Deployed by `npm run setup:sync` (which sets `name`).
+# Secrets (never committed): GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SITE_ORIGIN
+name = "primer-sync"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+workers_dev = true
+# No KV, no D1, no logs of request bodies: the worker stores nothing.
+[observability]
+enabled = false

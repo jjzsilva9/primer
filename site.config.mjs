@@ -1,5 +1,5 @@
 // Site-wide settings. Edit these when you fork Primer for your own course site.
-export default {
+const config = {
   /** Shown in the header, page titles and the home page. */
   name: 'Primer',
   tagline: 'Courses generated with Claude Code from sources you choose. Exercises run in the browser.',
@@ -14,4 +14,16 @@ export default {
   pyodideIndexUrl: 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/',
   /** Seconds an exercise run may take before the Python worker is restarted. */
   exerciseTimeoutSeconds: 20,
+  /** GitHub sign-in + gist progress sync. Written by `npm run setup:sync`
+   *  (public values only; secrets live in the Cloudflare Worker). Leave
+   *  workerUrl empty to disable sign-in. PRIMER_SYNC_URL overrides it. */
+  sync: {
+    // setup:sync:begin
+    workerUrl: '',
+    clientId: '',
+    appSlug: '',
+    // setup:sync:end
+  },
 };
+if (process.env.PRIMER_SYNC_URL) config.sync.workerUrl = process.env.PRIMER_SYNC_URL;
+export default config;
