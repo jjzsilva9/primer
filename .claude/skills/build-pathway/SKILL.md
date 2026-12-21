@@ -17,7 +17,8 @@ Read before starting:
 - `CLAUDE.md`: architecture, commands, content model.
 - `references/structuring.md`: how to size and split material and merge sources (**required for planning**).
 - `references/content-format.md`: exact file formats with examples (**required for writing**).
-- `references/writing-style.md`: lesson voice, quality bar, connecting to earlier courses.
+- `references/teaching-design.md`: how a lesson teaches. The order of moves, lesson archetypes, worked → faded examples, retrieval (**required before planning lessons**).
+- `references/writing-style.md`: the sentences. The prose rules, patterns that read as machine-written, before/after examples, and connecting to earlier courses (**required before writing**).
 
 ## Step 0: work out what's being asked
 
@@ -131,10 +132,34 @@ For the next course whose status isn't `verified`:
    and glossary terms. Set the course status to `planned-in-detail`. For Solid and
    Comprehensive pathways, show the user the course plan before writing if they
    asked to review each course. Otherwise go ahead.
+   - Also decide the course's **running examples and notation**: one or two concrete
+     scenarios or datasets that recur through the course, and the symbol for every
+     quantity. Record them in the plan and stick to them.
+   - For **every lesson**, record its archetype (Discover, Procedure, Model, Tool
+     or Drill) and its **move list**, one line per move: opening problem → concrete
+     case → name → general form → worked example → quiz on a named misconception
+     → faded example → exercise → bridge (see `references/teaching-design.md`).
+     If you can't write a lesson's move list, you don't yet know how to teach it.
+     Research it further before writing.
 2. **Generate** following `references/content-format.md`, module by module:
    `module.yaml` → lessons → that module's exercises → the module check. After each
    module, run `npm run check:content` and `npm run check:exercises -- <new ids>`.
    Then generate the project(s), the course mock test and the glossary.
+   - **Write each lesson in three passes.**
+     1. **Draft** from the move list, following `references/writing-style.md`.
+     2. **Revise.** Run `npm run lint:prose -- <files>` and fix every hit, or
+        rewrite the sentence so the pattern isn't needed. Linter hits are symptoms:
+        fix the vague thinking behind them, not just the word. Then reread the
+        lesson against the three paragraph tests in `writing-style.md` and the
+        "machine-written patterns" table. Cut at least 15% of the words in the draft.
+     3. **Cold read.** Read the lesson as a learner who knows *only* the lesson's
+        `assumes` concepts and the pathway's `entry_assumes`. Find every step that
+        learner couldn't follow: an undefined term, a skipped step, a symbol not
+        tied to the example, a jump in the argument. Fix each one. If you can start
+        a subagent, have one do this cold read instead (give it the lesson,
+        its `assumes` list and the level, and ask for the first three places it got
+        lost and any claim it doubts), because your own lessons are hard to read cold.
+        Do this for at least the first lesson of each module.
    - Put `teaches:` on each lesson. The union must match the planned course ledger.
      Put course-level `assumes:`, `revisits:` and `prerequisites:` in `course.yaml`.
    - **Connect, don't repeat.** When a lesson uses something from an earlier course,
@@ -159,11 +184,17 @@ For the next course whose status isn't `verified`:
    pathways usually take several sessions. The status table is the hand-off.
 
 Quality rules for every lesson, exercise and test are in
-`references/content-format.md` and `references/writing-style.md`. Key points:
-lessons are 10–20 min with intuition, then the formal statement, then a worked
-example, then practice. Each lesson has at least one `<Quiz>`. Exercises use
-deterministic tests, and the starter code must fail them. Numeric test questions
-have tolerances.
+`references/teaching-design.md`, `references/writing-style.md` and
+`references/content-format.md`. Key points:
+- **One new idea per lesson**, 10–20 minutes.
+- Open with a problem the learner can attempt (or a concrete case), never with
+  why the topic matters.
+- Concrete numbers come before every formula. Worked examples fade into problems.
+- At least two `<Quiz>` blocks per lesson, each built on a named misconception,
+  with about 1 in 5 questions reaching back to earlier material.
+- Plain, specific prose, with no machine-written patterns.
+- Exercises use deterministic tests, and the starter code must fail them. Numeric test
+  questions have tolerances.
 
 ## Phase 5: finish
 

@@ -11,12 +11,13 @@
     "preview": "astro preview",
     "check:content": "astro sync && node scripts/check-content.mjs",
     "check:exercises": "node scripts/check-exercises.mjs",
-    "check": "npm run check:content && npm run check:exercises && npm run build",
+    "check": "npm run check:content && npm run lint:prose && npm run check:exercises && npm run build",
     "ledger": "node scripts/check-content.mjs --ledger",
     "sources:toc": "python3 scripts/pdf-toc.py",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/sync.e2e.mjs",
-    "setup:sync": "node scripts/setup-sync.mjs"
+    "setup:sync": "node scripts/setup-sync.mjs",
+    "lint:prose": "node scripts/lint-prose.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
