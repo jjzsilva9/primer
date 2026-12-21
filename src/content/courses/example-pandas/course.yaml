@@ -1,0 +1,10 @@
+title: "Example: Pandas in 10 minutes"
+subtitle: Load a table, pick a column, summarise it.
+description: A one-lesson course on the three pandas moves you need before reading a regression.
+level: beginner
+estimated_hours: 0.3
+accent: "#1E9E5A"
+order: 999
+tags: [pandas, python, example]
+background: [Basic Python]
+assumes: [python-basics]

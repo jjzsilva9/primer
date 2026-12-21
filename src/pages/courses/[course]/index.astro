@@ -36,6 +36,7 @@ for (const id of new Set([...ledger.assumes, ...ledger.revisits].map(taughtBy).f
         <a href={url('/')}>Home</a><span>/</span>
         {inPathways[0] && <><a href={url(routes.pathway(inPathways[0].pathway.id))}>{inPathways[0].pathway.data.title}</a><span>/</span></>}
       </nav>
+      {inPathways.length > 1 && <p class="label" style="margin:14px 0 -6px">In {inPathways.length} pathways</p>}
       {inPathways.map((p) => (
         <a class="pathway-chip" href={url(routes.pathway(p.pathway.id))}>
           <span class="pathway-chip__step">Step {p.index + 1} of {p.total}</span>

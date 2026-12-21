@@ -49,7 +49,7 @@ src/components/
   MockTest.tsx                        timed tests: MCQ + numeric with tolerance, review screen
   Callout.astro, Step.astro           prose helpers (<Step> = numbered project step)
   Recall.astro                        <Recall course concept> — reminder box linking to the lesson that taught it
-  PathwayCard.astro                   pathway with its courses as a connected track (home, /pathways/)
+  HomePathway.astro                   one pathway on home and /pathways/ (per-theme body: list, folder tree, mini route map)
   mdx.ts                              components injected into every MDX file (no imports needed)
   CourseSidebar.astro, Progress.astro, Check.astro
 src/lib/
@@ -159,7 +159,11 @@ applied by an inline script in `src/layouts/Base.astro` before first paint, as
   (`is-done`, `is-current`, `is-locked`) and "next lesson" fields come from
   `src/lib/pathway-state.ts` (see its header for the data-attribute contract).
 - The Metro map is SVG generated at build time by `src/lib/metro.ts` from
-  pathway `strands` and each step's `strand`.
+  pathway `strands` and each step's `strand`: one straight line per strand on its
+  own track, columns in step order, and cross-strand prerequisites drawn as
+  interchange capsules spanning the feeding tracks. Labels are placed to avoid
+  lines, stations and each other. `tests/metro.test.ts` checks these rules.
+  `MetroMap.astro` renders it (full, or `mini` on the home page).
 
 **Adding a theme:** add an entry to `THEMES` in `src/lib/themes.mjs`; create
 `src/styles/themes/<id>.css` defining every colour token for light and dark

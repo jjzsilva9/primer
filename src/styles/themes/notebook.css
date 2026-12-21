@@ -61,7 +61,6 @@
 [data-theme='notebook'] .sidebar h4 { font-family: var(--font-mono); font-weight: 500; text-transform: none; letter-spacing: 0; }
 [data-theme='notebook'] .scorecard, [data-theme='notebook'] .mock__q, [data-theme='notebook'] .continue { border-left: 3px solid var(--accent); }
 [data-theme='notebook'] .home-path { background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 5px; padding: 18px 20px; margin-bottom: 12px; }
-[data-theme='notebook'] .home-path:last-child { border-bottom: 1px solid var(--border); }
 @media (max-width: 1000px) { [data-theme='notebook'] .lesson-article { padding: 24px 18px 8px 18px; } [data-theme='notebook'] .prose pre.astro-code::before, [data-theme='notebook'] .exercise-slot::before, [data-theme='notebook'] .quiz::before { position: static; display: block; text-align: left; width: auto; margin-bottom: 4px; } }
 
 /* Pathway: contents notebook */
@@ -104,3 +103,11 @@
 .nb-min { font: .75rem var(--font-mono); color: var(--text-faint); }
 .nb-open { font: .82rem var(--font-mono); }
 @media (max-width: 640px) { .nb-in, .nb-out { grid-template-columns: 1fr; gap: 4px; } .nb-prompt { text-align: left; } .nb-indent { margin-left: 0; } }
+
+/* Home: one section cell per pathway, progress as output */
+[data-theme='notebook'] .home-path { border-left-color: var(--pc, var(--accent)); }
+[data-theme='notebook'] .hp-num { font: 500 .78rem/2.2 var(--font-mono); color: var(--accent-text); }
+[data-theme='notebook'] .hp-num__d::before { content: '['; } [data-theme='notebook'] .hp-num__d::after { content: ']:'; }
+[data-theme='notebook'] .home-path h3 a::before { content: '# '; color: var(--text-faint); }
+[data-theme='notebook'] .hp-steps { flex-direction: column; gap: 4px; font-family: var(--font-body); }
+[data-theme='notebook'] .hp-steps__pct { display: inline; font: .75rem var(--font-mono); color: var(--text-faint); }

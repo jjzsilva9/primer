@@ -1,0 +1,12 @@
+title: "Example: Reading a regression"
+subtitle: Slope, intercept and R² — what a fitted line is telling you.
+description: >-
+  One lesson that leans on expectation and variance from *Probability & Python*
+  and on DataFrames from *Pandas in 10 minutes*.
+level: beginner
+estimated_hours: 0.2
+accent: "#7A3BB5"
+order: 999
+tags: [statistics, example]
+prerequisites: [example-probability, example-pandas]
+assumes: [expectation, variance, dataframes]

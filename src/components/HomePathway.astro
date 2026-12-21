@@ -1,23 +1,43 @@
 ---
-// One pathway row on the home page and /pathways/ (shared structure, themed by CSS).
+// One pathway on the home page and /pathways/. Shared header + progress; the
+// body has per-theme variants (only the active theme's is shown by CSS):
+//   .hp-steps  numbered course list  (Textbook, Trail, Notebook, Brutalist style it)
+//   .hp-tree   folder tree           (Terminal)
+//   .hp-map    mini route map        (Metro)
 import Progress from './Progress.astro';
+import MetroMap from './pathway/MetroMap.astro';
 import { getPathwayView, stepsJson } from '../lib/content';
 import { routes } from '../lib/slugs.mjs';
 import { url } from '../lib/url';
-import { plural, hrs } from '../lib/roman';
-interface Props { id: string }
+import { plural, hrs, roman } from '../lib/roman';
+interface Props { id: string; index?: number }
 const v = await getPathwayView(Astro.props.id);
+const n = (Astro.props.index ?? 0) + 1;
+const href = url(routes.pathway(v.pathway.id));
 ---
-<article class="home-path" data-pathway-root data-steps={stepsJson(v, url)} data-title={v.d.title}>
-  <div>
-    <h3><a href={url(routes.pathway(v.pathway.id))}>{v.d.title}</a></h3>
-    <p class="home-path__meta">{plural(v.steps.length, 'course')} · {plural(v.totalLessons, 'lesson')} · about {hrs(v.totalHours)} · {v.d.level}</p>
-    <ol class="home-path__steps">
-      {v.steps.map((s) => <li data-step={s.index}>{s.draft ? <span>{s.title}</span> : <a href={url(s.href)}>{s.title}</a>}</li>)}
-    </ol>
+<article class="home-path" data-pathway-root data-steps={stepsJson(v, url)} data-title={v.d.title} style={v.d.accent ? `--pc:${v.d.accent}` : undefined}>
+  <div class="hp-head">
+    <span class="hp-num" aria-hidden="true"><span class="hp-num__r">{roman(n)}</span><span class="hp-num__d">{String(n).padStart(2, '0')}</span></span>
+    <div class="hp-title">
+      <h3><a href={href}><span class="hp-dir">{v.pathway.id}/</span><span class="hp-name">{v.d.title}</span></a></h3>
+      <p class="home-path__meta">{plural(v.steps.length, 'course')} · {plural(v.totalLessons, 'lesson')} · about {hrs(v.totalHours)}<span class="hp-goal"> · {v.d.goal}</span></p>
+    </div>
+    <div class="home-path__side">
+      <Progress keys={v.steps.flatMap((s) => s.keys)} label={`${v.d.title} progress`} />
+      <a class="btn btn--sm" href={href}>Open pathway</a>
+    </div>
   </div>
-  <div class="home-path__side">
-    <Progress keys={v.steps.flatMap((s) => s.keys)} label={`${v.d.title} progress`} />
-    <a class="btn btn--sm" href={url(routes.pathway(v.pathway.id))}>Open pathway</a>
-  </div>
+  <ol class="hp-steps">
+    {v.steps.map((s) => (
+      <li data-step={s.index}>
+        <span class="hp-steps__n" aria-hidden="true">{s.index + 1}</span>
+        {s.draft ? <span>{s.title}</span> : <a href={url(s.href)}>{s.title}</a>}
+        <span class="hp-steps__pct" data-step-pct="text">0%</span>
+      </li>
+    ))}
+  </ol>
+  <ul class="hp-tree">
+    {v.steps.map((s) => <li data-step={s.index}><a href={url(s.href)}><span class="tm-glyph" aria-hidden="true"></span>{s.course}</a><span class="hp-tree__meta" data-step-count>0 / {s.lessons.length}</span></li>)}
+  </ul>
+  <div class="hp-map"><MetroMap v={v} mini /></div>
 </article>

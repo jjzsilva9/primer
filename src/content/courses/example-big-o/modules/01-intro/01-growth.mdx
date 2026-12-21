@@ -1,0 +1,19 @@
+---
+title: How running time grows
+order: 1
+minutes: 5
+summary: Count how the work grows, ignore constants.
+objectives:
+  - Classify simple loops as $O(n)$ or $O(n^2)$
+teaches: [big-o]
+---
+
+One loop over $n$ items does $O(n)$ work; a loop inside a loop does $O(n^2)$.
+Constants don't matter: $3n + 7$ is still $O(n)$.
+
+<Quiz
+  question="A function compares every pair of items in a list of length $n$. Its running time is…"
+  options={["$O(n)$", "$O(n^2)$", "$O(\\log n)$"]}
+  answer={1}
+  explanation="There are $n(n-1)/2$ pairs, which grows like $n^2$."
+/>

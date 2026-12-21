@@ -33,7 +33,7 @@ const others = courses.filter((c) => !inPathway.has(c.course.id));
     {pathways.length > 0 && (
       <section class="home-section">
         <div class="section-head"><h2 class="display">Pathways</h2></div>
-        <div class="home-list">{pathways.map((p) => <HomePathway id={p.id} />)}</div>
+        <div class="home-list">{pathways.map((p, i) => <HomePathway id={p.id} index={i} />)}</div>
       </section>
     )}
 

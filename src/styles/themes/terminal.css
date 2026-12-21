@@ -103,3 +103,27 @@
 .tm-next__code { display: none; margin: 0 0 18px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; font: .8rem/1.7 var(--font-mono); color: var(--text-muted); overflow-x: auto; white-space: pre; }
 .tm-next__code.is-current { display: block; }
 @media (max-width: 900px) { .tm { grid-template-columns: 1fr; } .tm-tree { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px 20px; } .tm-main { padding: 28px 20px; } .tm-grid { grid-template-columns: 1fr; } }
+
+/* Home: one folder per pathway */
+[data-theme='terminal'] .home-list { border: 1px solid var(--border); background: var(--bg-elev); border-radius: 4px; }
+[data-theme='terminal'] .home-path { padding: 16px 20px; border-top: 1px solid var(--border); }
+[data-theme='terminal'] .home-path:first-child { border-top: 0; }
+[data-theme='terminal'] .home-path:last-child { border-bottom: 0; }
+[data-theme='terminal'] .hp-num { display: none; }
+[data-theme='terminal'] .hp-head { grid-template-columns: minmax(0, 1fr) 220px; }
+[data-theme='terminal'] .hp-dir { display: inline; color: var(--accent-text); }
+[data-theme='terminal'] .hp-dir::before { content: '▾ '; }
+[data-theme='terminal'] .hp-name { display: none; }
+[data-theme='terminal'] .home-path h3 { font: 700 1rem var(--font-mono); letter-spacing: 0; }
+[data-theme='terminal'] .home-path__meta { font: .78rem var(--font-mono); color: var(--text-faint); }
+[data-theme='terminal'] .home-path__meta::before { content: '# '; }
+[data-theme='terminal'] .hp-steps { display: none; }
+[data-theme='terminal'] .hp-tree { display: grid; list-style: none; margin: 10px 0 0; padding: 0 0 0 18px; font: .86rem/1.9 var(--font-mono); }
+[data-theme='terminal'] .hp-tree li { display: flex; justify-content: space-between; gap: 12px; max-width: 520px; }
+[data-theme='terminal'] .hp-tree a { color: var(--text-muted); text-decoration: none; }
+[data-theme='terminal'] .hp-tree a:hover { color: var(--text); text-decoration: underline; }
+[data-theme='terminal'] .hp-tree li.is-done a { color: var(--text); }
+[data-theme='terminal'] .hp-tree li.is-done .tm-glyph::before { content: '✓'; color: var(--ok); }
+[data-theme='terminal'] .hp-tree li.is-current a { color: var(--accent-text); }
+[data-theme='terminal'] .hp-tree li.is-current .tm-glyph::before { content: '›'; }
+[data-theme='terminal'] .hp-tree__meta { color: var(--text-faint); font-size: .75rem; }

@@ -63,8 +63,7 @@
 [data-theme='brutalist'] .continue { background: var(--yellow); color: #000; border-width: 3px; }
 [data-theme='brutalist'] .continue .label, [data-theme='brutalist'] .continue__meta { color: #000; }
 [data-theme='brutalist'] .continue .btn--primary { background: #000; color: #fff; }
-[data-theme='brutalist'] .lesson-list, [data-theme='brutalist'] .side-card, [data-theme='brutalist'] .quiz, [data-theme='brutalist'] .exercise, [data-theme='brutalist'] .mock__q, [data-theme='brutalist'] .scorecard, [data-theme='brutalist'] .review > li, [data-theme='brutalist'] .list-card, [data-theme='brutalist'] .lesson-complete, [data-theme='brutalist'] .pager a, [data-theme='brutalist'] .stats div, [data-theme='brutalist'] .objectives, [data-theme='brutalist'] .home-path, [data-theme='brutalist'] .mock__bar { border: 2px solid var(--border); box-shadow: 4px 4px 0 var(--border); background: var(--bg-elev); }
-[data-theme='brutalist'] .home-path { padding: 20px 22px; margin-bottom: 18px; }
+[data-theme='brutalist'] .lesson-list, [data-theme='brutalist'] .side-card, [data-theme='brutalist'] .quiz, [data-theme='brutalist'] .exercise, [data-theme='brutalist'] .mock__q, [data-theme='brutalist'] .scorecard, [data-theme='brutalist'] .review > li, [data-theme='brutalist'] .list-card, [data-theme='brutalist'] .lesson-complete, [data-theme='brutalist'] .pager a, [data-theme='brutalist'] .stats div, [data-theme='brutalist'] .objectives, [data-theme='brutalist'] .mock__bar { border: 2px solid var(--border); box-shadow: 4px 4px 0 var(--border); background: var(--bg-elev); }
 [data-theme='brutalist'] .lesson-list li + li { border-top: 2px solid var(--border); }
 [data-theme='brutalist'] .lesson-row:hover { background: var(--yellow); color: #000; }
 [data-theme='brutalist'] .lesson-row:hover .muted { color: #000; }
@@ -151,3 +150,17 @@
 [data-theme='brutalist'] .st-badge.is-unlocked { background: var(--accent); color: #000; }
 [data-theme='brutalist'] .st-badge.is-unlocked strong, [data-theme='brutalist'] .st-badge.is-unlocked .st-badge__icon { color: #000; }
 @media (max-width: 480px) { [data-theme='brutalist'] .brand__name { display: none; } [data-theme='brutalist'] .site-nav a { padding: 6px 7px; } }
+
+/* Home: stacked pathway tickets */
+[data-theme='brutalist'] .home-path { --bc: #FF90E8; padding: 0; margin-bottom: 26px; border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border); }
+[data-theme='brutalist'] .home-path:nth-child(3n+2) { --bc: #FFC900; }
+[data-theme='brutalist'] .home-path:nth-child(3n) { --bc: #8FE3FF; }
+[data-theme='brutalist'] .hp-head { padding: 18px 20px; background: var(--bc); color: #000; border-bottom: 3px dashed #000; }
+[data-theme='brutalist'] .hp-head .home-path__meta, [data-theme='brutalist'] .home-path h3 a, [data-theme='brutalist'] .hp-head .progress { color: #000; }
+[data-theme='brutalist'] .hp-num { font: 850 2.6rem/1 var(--font-display); color: #000; letter-spacing: -0.05em; }
+[data-theme='brutalist'] .home-path h3 { font-size: 1.6rem; text-transform: uppercase; }
+[data-theme='brutalist'] .hp-head .progress__track { border-color: #000; background: #fff; }
+[data-theme='brutalist'] .hp-head .progress__fill { background: #000; }
+[data-theme='brutalist'] .hp-steps { padding: 14px 20px 16px; font-weight: 700; }
+[data-theme='brutalist'] .hp-steps__n { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--border); color: var(--text); }
+[data-theme='brutalist'] .hp-steps li.is-done .hp-steps__n { background: var(--ok-fill); color: #000; }

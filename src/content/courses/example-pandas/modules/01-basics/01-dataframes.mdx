@@ -1,0 +1,31 @@
+---
+title: DataFrames in three moves
+order: 1
+minutes: 8
+summary: Build a DataFrame, select a column, take its mean.
+objectives:
+  - Create a DataFrame from a dictionary of columns
+  - Select a column and summarise it with `.mean()` and `.describe()`
+teaches: [dataframes]
+---
+
+A **DataFrame** is a table: named columns, one row per observation.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"hours": [1, 2, 3, 4], "score": [52, 60, 71, 75]})
+df["score"].mean()      # 64.5
+df.describe()           # count, mean, std, min, quartiles, max for every column
+```
+
+`df["score"]` is a single column (a `Series`). Most summaries are one method call away.
+
+<Quiz
+  question="What does `df[df.hours > 2]` return?"
+  options={["The rows where hours is greater than 2", "A column of True/False values", "The number of such rows"]}
+  answer={0}
+  explanation="A boolean Series inside `df[...]` filters rows; `df.hours > 2` alone would be the True/False column."
+/>
+
+<Exercise id="ds-column-mean" />

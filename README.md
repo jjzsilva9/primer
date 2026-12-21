@@ -127,8 +127,11 @@ A one-line reminder, linked to the lesson that taught it.
 
 The full reference, with every field and an example of each component, is in
 [`.claude/skills/build-pathway/references/content-format.md`](.claude/skills/build-pathway/references/content-format.md).
-The example pathway (`src/content/pathways/example-probability-to-simulation.yaml`)
-has two tiny courses that use every feature between them.
+The examples show what a site with several pathways looks like. There are three
+pathways: one with three strands, one that shares the probability course with
+the first, and a single-strand one. There is also a standalone course under
+"Other courses". Every course is tiny. Delete them all with the command in
+"Making it your own".
 [`CLAUDE.md`](CLAUDE.md) describes the architecture.
 
 ## Deploying to GitHub Pages
@@ -154,8 +157,7 @@ BASE_PATH=/ SITE_URL=https://learn.example.com npm run build
 3. Generate pathways with `/build-pathway`, or write them by hand.
 4. Remove the example pathway when you no longer need it:
    ```bash
-   rm -rf src/content/pathways/example-probability-to-simulation.yaml \
-     src/content/courses/example-probability src/content/courses/example-monte-carlo \
+   rm -rf src/content/pathways/example-*.yaml src/content/courses/example-* \
      course-plans/pathways/example-* course-plans/courses/example-*
    # then delete the example concepts from src/content/concepts.yaml
    npm run check

@@ -1,0 +1,19 @@
+title: "Example: mental maths warm-up"
+description: The simplest case — one strand, two tiny courses in a row.
+level: beginner
+goal: Multiply two-digit numbers and take percentages in your head.
+depth: overview
+estimated_hours: 0.4
+order: 3
+entry_assumes: [high-school-algebra]
+strands:
+  - id: drills
+    name: Drills
+    color: "#E8890C"
+steps:
+  - course: example-times-tables
+    strand: drills
+    why: Every quick calculation starts with fast multiplication.
+  - course: example-percentages
+    strand: drills
+    why: Percentages are multiplication in disguise.

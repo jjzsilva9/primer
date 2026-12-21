@@ -1,0 +1,28 @@
+title: "Example: data science starter"
+description: >-
+  Shares the probability course with the first pathway, then adds pandas and a
+  regression course that needs both.
+level: beginner
+goal: Load a dataset with pandas and read what a fitted regression line says.
+depth: overview
+estimated_hours: 1
+order: 2
+portfolio_repo_hint: data-science-notebooks
+entry_assumes: [python-basics, high-school-algebra]
+strands:
+  - id: stats
+    name: Statistics
+    color: "#7A3BB5"
+  - id: code
+    name: Code
+    color: "#1E9E5A"
+steps:
+  - course: example-probability
+    strand: stats
+    why: Expectation and variance are the vocabulary of every regression output.
+  - course: example-pandas
+    strand: code
+    why: Real data arrives as tables; pandas is how you hold them.
+  - course: example-regression
+    strand: stats
+    why: Brings the two together — fit a line to a DataFrame and read it.

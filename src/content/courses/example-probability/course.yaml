@@ -1,10 +1,9 @@
 title: "Example: Probability & Python"
-subtitle: Step 1 of the example pathway — events, expectation and variance, with quizzes, code and a mock test.
+subtitle: Events, expectation and variance, with quizzes, code and a mock test. Shared by two example pathways.
 description: >-
-  A deliberately tiny showcase course and the first step of the example pathway.
-  It covers just enough probability (events, expectation, variance) to demonstrate
-  lessons, maths, quizzes, an exercise, a glossary and a timed mock test. Delete it
-  once you've generated your own pathway.
+  A deliberately tiny showcase course, and step 1 of two example pathways. It
+  covers just enough probability (events, expectation, variance) to demonstrate
+  lessons, maths, quizzes, an exercise, a glossary and a timed mock test.
 level: beginner
 estimated_hours: 0.5
 accent: "#2f45d1"

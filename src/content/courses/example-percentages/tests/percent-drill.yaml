@@ -1,0 +1,18 @@
+title: Percent drill
+description: Three questions, two minutes.
+order: 1
+duration_minutes: 2
+pass_mark: 66
+questions:
+  - type: numeric
+    prompt: $12\%$ of $50$?
+    answer: 6
+    explanation: $50\%$ of $12 = 6$.
+  - type: numeric
+    prompt: $15\%$ of $80$?
+    answer: 12
+    explanation: $8 + 4 = 12$.
+  - type: numeric
+    prompt: $35 \times 21$?
+    answer: 735
+    explanation: $35 \times 20 + 35 = 735$.

@@ -49,3 +49,26 @@
 - id: ev-shortcuts
   name: Expected-value shortcuts
   description: Symmetry and linearity tricks for computing expectations in your head.
+
+# ── example-pandas ───────────────────────────────────────────────────────────
+- id: dataframes
+  name: DataFrames
+  description: Loading tabular data into pandas, selecting columns and summarising them.
+
+# ── example-regression ───────────────────────────────────────────────────────
+- id: regression-reading
+  name: Reading a regression
+  description: Interpreting a fitted line's slope, intercept and R².
+
+# ── example-times-tables / example-percentages ───────────────────────────────
+- id: mental-multiplication
+  name: Mental multiplication
+  description: Splitting products into easy parts (distribute, round and adjust).
+- id: mental-percentages
+  name: Percentages in your head
+  description: Swapping x% of y for y% of x, and building percentages from 10% and 1%.
+
+# ── example-big-o (standalone) ───────────────────────────────────────────────
+- id: big-o
+  name: Big-O notation
+  description: Describing how running time grows with input size.

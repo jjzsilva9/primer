@@ -167,9 +167,8 @@ have tolerances.
 
 ## Phase 5: finish
 
-- If the user wants it gone, remove the example pathway: `rm -rf
-  src/content/pathways/example-probability-to-simulation.yaml
-  src/content/courses/example-probability src/content/courses/example-monte-carlo
+- If the user wants them gone, remove the example pathways and courses: `rm -rf
+  src/content/pathways/example-*.yaml src/content/courses/example-*
   course-plans/pathways/example-* course-plans/courses/example-*`. Then delete the
   example concepts from `src/content/concepts.yaml` and rerun `npm run check`.
 - When setting up their own site, update `site.config.mjs` (`name`, `tagline`, `repoUrl`, `basePath`).

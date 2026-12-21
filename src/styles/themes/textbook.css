@@ -131,3 +131,18 @@ a.tb-toc__title:hover { color: var(--accent-text); }
 .tb-continue .btn { margin: 10px 0 12px; }
 .tb-continue__count { font: 400 .75rem var(--font-label); color: var(--text-muted); }
 @media (max-width: 860px) { .tb { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; } .tb-toc__why, .tb-toc__lessons { margin-left: 0; } }
+
+/* Home: pathways as a contents list */
+[data-theme='textbook'] .home-path { padding: 22px 0 18px; }
+[data-theme='textbook'] .home-list { border-top: 1px solid var(--border-strong); }
+[data-theme='textbook'] .home-list .home-path:first-child { border-top: 0; }
+[data-theme='textbook'] .hp-num { font: 400 .85rem/2.4 var(--font-label); color: var(--accent-text); min-width: 3ch; }
+[data-theme='textbook'] .hp-num__r { display: inline; }
+[data-theme='textbook'] .hp-num__d { display: none; }
+[data-theme='textbook'] .home-path h3 { font-weight: 500; font-size: 1.65rem; }
+[data-theme='textbook'] .hp-goal { display: inline; font-style: italic; }
+[data-theme='textbook'] .home-path__meta { font-size: 1rem; }
+[data-theme='textbook'] .hp-steps { flex-direction: column; gap: 4px; padding-left: calc(3ch + 20px); font-size: 1.02rem; }
+[data-theme='textbook'] .hp-steps__n { font-family: var(--font-label); font-weight: 400; }
+[data-theme='textbook'] .hp-steps__pct { display: inline; margin-left: auto; font: 400 .72rem var(--font-label); color: var(--text-faint); padding-left: 12px; }
+[data-theme='textbook'] .hp-steps li { max-width: 560px; border-bottom: 1px dotted var(--border); padding-bottom: 3px; }

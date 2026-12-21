@@ -1,0 +1,39 @@
+title: Mean of the passing scores
+difficulty: easy
+prompt: |
+  Write `passing_mean(df)` returning the mean `score` of the rows where `score >= 60`.
+starter: |
+  import pandas as pd
+
+
+  def passing_mean(df):
+      # filter the rows, then take the mean of the score column
+      return 0.0
+
+
+  df = pd.DataFrame({"hours": [1, 2, 3, 4], "score": [52, 60, 71, 75]})
+  print(passing_mean(df))
+solution: |
+  import pandas as pd
+
+
+  def passing_mean(df):
+      return df[df["score"] >= 60]["score"].mean()
+
+
+  df = pd.DataFrame({"hours": [1, 2, 3, 4], "score": [52, 60, 71, 75]})
+  print(passing_mean(df))
+tests:
+  - name: example table
+    code: |
+      import pandas as pd, math
+      df = pd.DataFrame({"hours": [1, 2, 3, 4], "score": [52, 60, 71, 75]})
+      got = passing_mean(df)
+      assert math.isclose(got, 68.6666667, rel_tol=1e-6), f"expected 68.67, got {got}"
+  - name: everyone passes
+    code: |
+      import pandas as pd, math
+      assert math.isclose(passing_mean(pd.DataFrame({"score": [60, 80]})), 70)
+hints:
+  - "`df[df['score'] >= 60]` keeps the passing rows."
+  - "Then select `['score']` and call `.mean()`."

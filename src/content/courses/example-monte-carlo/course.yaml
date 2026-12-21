@@ -1,5 +1,5 @@
 title: "Example: Monte Carlo simulation"
-subtitle: Step 2 of the example pathway — builds on probability to estimate things by simulation.
+subtitle: Builds on probability to estimate things by simulation.
 description: >-
   A one-lesson course that picks up exactly where *Example: Probability & Python*
   stops. It assumes expectation and variance rather than re-teaching them, uses

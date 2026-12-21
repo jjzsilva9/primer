@@ -1,0 +1,8 @@
+title: "Example: Big-O in five minutes"
+subtitle: A standalone course that isn't part of any pathway.
+description: Shows how a course outside every pathway appears under "Other courses".
+level: beginner
+estimated_hours: 0.1
+order: 999
+tags: [algorithms, example]
+assumes: [python-basics]

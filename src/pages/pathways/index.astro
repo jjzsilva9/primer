@@ -13,7 +13,7 @@ const pathways = await getPathways();
       <h1 class="display">Pathways</h1>
       <p class="lede">Each pathway is a sequence of courses. Later courses build on earlier ones.</p>
     </header>
-    <div class="home-list">{pathways.map((p) => <HomePathway id={p.id} />)}</div>
+    <div class="home-list">{pathways.map((p, i) => <HomePathway id={p.id} index={i} />)}</div>
     {pathways.length === 0 && <div class="empty"><strong>No pathways yet</strong>Run <code>/build-pathway</code> in Claude Code to create one.</div>}
   </div>
 </Base>

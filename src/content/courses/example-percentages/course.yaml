@@ -1,0 +1,10 @@
+title: "Example: Percentages fast"
+subtitle: Build any percentage from 10% and 1%, then a 2-minute drill.
+description: Uses the multiplication tricks from the previous course.
+level: beginner
+estimated_hours: 0.2
+accent: "#E8890C"
+order: 999
+tags: [mental-maths, example]
+prerequisites: [example-times-tables]
+assumes: [mental-multiplication]

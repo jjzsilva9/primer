@@ -1,0 +1,29 @@
+---
+title: Slope, intercept and R²
+order: 1
+minutes: 7
+summary: What each number in a simple regression means.
+objectives:
+  - Interpret the slope and intercept of $\hat y = a + b x$
+  - Explain R² as the share of variance explained
+teaches: [regression-reading]
+---
+
+<Recall course="example-probability" concept="variance">
+$\operatorname{Var}(Y)$ measures how spread out $Y$ is around its mean.
+</Recall>
+
+Fit `score ~ hours` to the table from
+[Pandas in 10 minutes](/courses/example-pandas/basics/dataframes/) and you get
+$\hat y = 45 + 8x$:
+
+- **Intercept** $a = 45$: the predicted score at zero hours.
+- **Slope** $b = 8$: each extra hour adds about 8 points *on average*.
+- **R²** $= 1 - \dfrac{\operatorname{Var}(\text{residuals})}{\operatorname{Var}(Y)}$: the share of the spread in scores the line accounts for.
+
+<Quiz
+  question="A regression of salary (k) on years of experience gives slope 3 and R² = 0.25. Which is right?"
+  options={["Each extra year predicts about 3k more on average", "Experience explains 75% of salary differences", "Someone with 0 years earns 3k"]}
+  answer={0}
+  explanation="The slope is the average change per year. R² = 0.25 means a quarter of the variance is explained; the intercept, not the slope, is the prediction at 0 years."
+/>
