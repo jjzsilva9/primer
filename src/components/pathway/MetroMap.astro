@@ -1,0 +1,54 @@
+---
+// SVG route map for one pathway (horizontal + vertical variants). Used by the
+// Metro pathway page and, in `mini` form, the Metro home/pathways index.
+import type { PathwayView } from '../../lib/content';
+import { metroLayout } from '../../lib/metro';
+import { url } from '../../lib/url';
+interface Props { v: PathwayView; mini?: boolean }
+const { v, mini = false } = Astro.props;
+const { steps, strands } = v;
+const ms = steps.map((s) => ({ index: s.index, title: s.title, hours: s.hours, strand: s.strand, prereqSteps: s.prereqSteps, lessons: s.lessons.length, draft: s.draft }));
+const maps = mini ? [metroLayout(ms, strands, false)] : [metroLayout(ms, strands, false), metroLayout(ms, strands, true)];
+const usedStrands = strands.filter((s) => steps.some((x) => x.strand === s.id));
+const label = `Route map. ${usedStrands.map((s) => `${s.name} line: ${steps.filter((x) => x.strand === s.id).map((x) => x.title).join(', ')}`).join('. ')}.`;
+const cap = 9;
+---
+{maps.map((m) => (
+  <div class={`mt-map ${m.vertical ? 'mt-map--v' : 'mt-map--h'} ${mini ? 'mt-map--mini' : ''}`} role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${m.width} ${m.height}`} width={m.width} height={m.height}
+      style={m.vertical ? undefined : `width:100%;max-width:${Math.round(m.width * (mini ? 0.9 : 1.15))}px;height:auto`} aria-hidden="true">
+      {m.lines.map((l) => (
+        <g class="mt-route" style={`--line:${l.color}`}>
+          <line class="mt-line" x1={l.from.x} y1={l.from.y} x2={l.to.x} y2={l.to.y} />
+          {l.capStart && (m.vertical
+            ? <line class="mt-cap" x1={l.from.x - cap} x2={l.from.x + cap} y1={l.from.y} y2={l.from.y} />
+            : <line class="mt-cap" y1={l.from.y - cap} y2={l.from.y + cap} x1={l.from.x} x2={l.from.x} />)}
+          {l.capEnd && (m.vertical
+            ? <line class="mt-cap" x1={l.to.x - cap} x2={l.to.x + cap} y1={l.to.y} y2={l.to.y} />
+            : <line class="mt-cap" y1={l.to.y - cap} y2={l.to.y + cap} x1={l.to.x} x2={l.to.x} />)}
+        </g>
+      ))}
+      {m.stations.map((s) => (
+        <a href={steps[s.index].draft ? undefined : url(steps[s.index].href)} class="mt-station" data-step={s.index} style={`--line:${s.color}`}>
+          <title>{s.title}</title>
+          {s.pill
+            ? <rect class="mt-here-ring" x={s.pill.x - 9} y={s.pill.y - 9} width={s.pill.w + 18} height={s.pill.h + 18} rx={Math.min(s.pill.w, s.pill.h) / 2 + 9} />
+            : <circle class="mt-here-ring" cx={s.x} cy={s.y} r="22" />}
+          {s.pill
+            ? <rect class="mt-dot mt-dot--x" x={s.pill.x} y={s.pill.y} width={s.pill.w} height={s.pill.h} rx={Math.min(s.pill.w, s.pill.h) / 2} />
+            : <circle class="mt-dot" cx={s.x} cy={s.y} r="12" />}
+          {!mini && (
+            <g class="mt-here">
+              <rect x={s.tag.box.x} y={s.tag.box.y} width={s.tag.box.w} height={s.tag.box.h} />
+              <text x={s.tag.box.x + s.tag.box.w / 2} y={s.tag.box.y + 16.5} text-anchor="middle">You are here</text>
+            </g>
+          )}
+          <text class="mt-name" x={s.label.x} y={s.label.y} text-anchor={s.label.anchor}>
+            {s.lines.map((ln, i) => <tspan x={s.label.x} dy={i === 0 ? 0 : 19}>{ln}</tspan>)}
+          </text>
+          <text class="mt-sub" x={s.label.x} y={s.label.y + s.lines.length * 19} text-anchor={s.label.anchor}>{s.sub}</text>
+        </a>
+      ))}
+    </svg>
+  </div>
+))}
