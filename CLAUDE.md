@@ -13,6 +13,8 @@ Users clone once and rerun the skill whenever they want to learn something new.
 Each run adds pathways and courses, reusing existing courses where they fit.
 
 - To create or extend content, use the **build-pathway** skill (`.claude/skills/build-pathway/SKILL.md`).
+- How lessons teach (move order, worked → faded examples, retrieval): `.claude/skills/build-pathway/references/teaching-design.md`.
+- How lessons are written (prose rules, machine-written patterns to avoid): `.claude/skills/build-pathway/references/writing-style.md`.
 - Sizing and splitting sources: `.claude/skills/build-pathway/references/structuring.md`.
 - File formats with examples: `.claude/skills/build-pathway/references/content-format.md`.
 - Plans live in `course-plans/pathways/*.md` (with a status table, the hand-off between sessions) and `course-plans/courses/*.md`.
@@ -29,6 +31,7 @@ Each run adds pathways and courses, reusing existing courses where they fit.
 | `npm run ledger` | Same checks, plus a printout of every pathway, its courses and what each teaches/assumes/revisits. **Run this first** before planning new content. |
 | `npm run sources:toc` | Print the table of contents of each PDF in `sources/` (git-ignored; for planning only). |
 | `npm run check:exercises [-- id ...]` | Runs every exercise with local `python3`: the solution must pass all tests and the starter must fail at least one. Needs `pip install numpy pandas scipy` (add `--break-system-packages` on Debian/Ubuntu system Python). `PYTHON=...` picks the interpreter. |
+| `npm run lint:prose [-- files]` | Flags padded or machine-sounding phrasing in lessons and course YAML (`--strict` also fails on warnings). Rules in `scripts/lint-prose.mjs`; why in the skill's `references/writing-style.md`. |
 | `npm run check` | All of the above, in order. Run before every commit that touches content. |
 | `npm test` / `npm run test:e2e` | Unit tests (merge, stats, worker) / browser test of sign-in and sync with mocks. |
 | `npm run setup:sync` | Deploy the sync worker and create the GitHub App (site owner, once). |
