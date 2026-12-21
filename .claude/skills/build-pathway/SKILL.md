@@ -95,7 +95,7 @@ used (title, author, URL, what it covers) in `course.yaml` and the pathway's
 ## Phase 3: pathway plan, then approval
 
 Write `course-plans/pathways/<pathway-slug>.md`. Follow the template of
-`course-plans/pathways/example-probability-to-simulation.md`:
+`templates/pathway-plan.md` (a filled-in example plan; copy its structure, not its content):
 
 - Title, slug, goal, depth, level, audience, time budget, `entry_assumes`, notation decisions.
 - **Status table**: one row per course, with step, course slug, title, hours,
@@ -126,7 +126,7 @@ Then:
 For the next course whose status isn't `verified`:
 
 1. **Course plan.** Write `course-plans/courses/<course-slug>.md`. Follow the template of
-   `course-plans/courses/example-monte-carlo.md`: modules → lessons (objectives,
+   `templates/course-plan.md` (a filled-in example): modules → lessons (objectives,
    minutes, `teaches` per lesson), which earlier concepts each lesson recalls,
    exercises (id + one-line spec), project steps, module checks, the course mock test
    and glossary terms. Set the course status to `planned-in-detail`. For Solid and
