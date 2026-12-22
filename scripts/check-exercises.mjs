@@ -8,13 +8,14 @@
 // Env:   PYTHON=python3.12 to choose an interpreter.
 // Needs: numpy, pandas, scipy for exercises that import them:
 //        pip install numpy pandas scipy   (add --break-system-packages on some Linux distros)
+import { fileURLToPath } from 'node:url';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { spawn } from 'node:child_process';
 import { cpus } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 
-const REPO = new URL('..', import.meta.url).pathname;
+const REPO = fileURLToPath(new URL('..', import.meta.url));
 const ROOT = join(REPO, 'src/content/courses');
 const PYTHON = process.env.PYTHON ?? 'python3';
 const TIMEOUT_MS = 60_000;

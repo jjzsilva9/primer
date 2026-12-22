@@ -16,13 +16,14 @@
 //      secrets (never in the repo) and redeploys.
 //   4. Writes the public worker URL, client id and app slug into site.config.mjs.
 // Then commit and push.
+import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
-const REPO = new URL('..', import.meta.url).pathname;
+const REPO = fileURLToPath(new URL('..', import.meta.url));
 const WORKER_DIR = join(REPO, 'sync-worker');
 const CONFIG = join(REPO, 'site.config.mjs');
 const args = new Set(process.argv.slice(2));
@@ -58,7 +59,7 @@ function writeSyncConfig(values) {
 function repoInfo() {
   const r = run('git', ['config', '--get', 'remote.origin.url'], { cwd: REPO });
   const m = r.out.trim().match(/github\.com[:/]([^/]+)\/(.+?)(?:\.git)?$/);
-  return m ? { owner: m[1], repo: m[2] } : { owner: null, repo: REPO.split('/').filter(Boolean).pop() };
+  return m ? { owner: m[1], repo: m[2] } : { owner: null, repo: REPO.split(/[\\/]/).filter(Boolean).pop() };
 }
 
 // ── teardown ────────────────────────────────────────────────────────────────

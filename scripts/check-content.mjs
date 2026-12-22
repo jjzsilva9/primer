@@ -15,15 +15,16 @@
 //
 // `node scripts/check-content.mjs --ledger` also prints the pathway/concept map
 // (used by the build-pathway skill to see what already exists).
+import { fileURLToPath } from 'node:url';
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { stripOrder, routes } from '../src/lib/slugs.mjs';
 
-const ROOT = new URL('../src/content/courses/', import.meta.url).pathname;
-const CONTENT = new URL('../src/content/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../src/content/courses/', import.meta.url));
+const CONTENT = fileURLToPath(new URL('../src/content/', import.meta.url));
 const PRINT_LEDGER = process.argv.includes('--ledger');
-const REPO = new URL('..', import.meta.url).pathname;
+const REPO = fileURLToPath(new URL('..', import.meta.url));
 const RESERVED = new Set(['projects', 'tests', 'glossary']);
 const errors = [];
 const warnings = [];
