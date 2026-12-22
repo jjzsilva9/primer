@@ -566,5 +566,7 @@ pre.astro-code, .prose pre, .prose-sm pre {
 /* Long site names: smaller and at most two lines on phones, so the header never clips. */
 @media (max-width: 480px) {
   [data-theme] .site-header .brand { font-size: 1.1rem; line-height: 1.1; }
+  .site-header .brand, .site-header .brand__name { min-width: 0; overflow-wrap: anywhere; }
+  .site-header .brand__mark { flex: none; }
   .site-header .brand__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
