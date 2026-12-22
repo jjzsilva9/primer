@@ -37,7 +37,9 @@ npm run ledger      # pathways, their courses, and what each teaches/assumes/rev
 ls course-plans/pathways course-plans/courses sources
 ```
 
-Read the relevant plan files. New work must **reuse existing courses** and **never duplicate a concept** that's
+Read the relevant plan files. The learner will normally do every pathway on
+the site, so treat pathways as ordered sets of courses, not as alternatives. New work
+must **reuse existing courses** and **never duplicate a concept** that's
 already taught. If an existing course teaches something the new pathway needs,
 reuse that course through `builds_on` or a foundations pathway. Don't write a second
 course on it, and don't list one course in two pathways (see "One pathway per course"

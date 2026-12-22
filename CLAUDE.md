@@ -100,7 +100,7 @@ Ledger rules (`check:content`):
 - `prerequisites` must exist and be acyclic. Pathways should order them earlier (warning).
 - Draft courses (`draft: true`) are planned stubs. They are hidden on the site and
   shown as "coming soon" in pathways, but still ledger-checked.
-- Put each course in one pathway. Pathways that need the same courses use `builds_on`.
+- Each site is for one learner who does every pathway, so put each course in one pathway only. Pathways that need the same courses use `builds_on`.
 
 Other rules that the checkers enforce:
 

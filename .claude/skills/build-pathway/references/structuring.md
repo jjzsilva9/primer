@@ -25,7 +25,7 @@ Rules of thumb:
   8–20 h. **If a planned course goes over ~20 h, split it** at a natural seam.
   If it's under ~5 h and isn't the only course (Overview depth), merge it with a
   neighbour or turn it into a module.
-- **A pathway = one goal.** If the user has two goals (e.g. "interview prep" and
+- **A pathway = one set of courses with a common goal.** If the user has two goals (e.g. "interview prep" and
   "research-level theory"), build two pathways, with anything both
   need in a foundations pathway (see "One pathway per course").
 - Estimate hours honestly: lesson minutes × ~1.5 (for practice), plus project and
@@ -111,8 +111,14 @@ merged (naming the chosen source) or skipped (with a reason).
 
 ## One pathway per course
 
-Put each course in one pathway only. Repeating a course makes the pathways look
-longer than they are and hides what is different about each.
+A site is built for one person, who will normally do every pathway on it. So
+pathways are not alternatives to choose between. They split the courses into
+sensible sets, in the order to do them. Use the simplest split that keeps related
+courses together and puts what is needed first; one pathway is fine if there is no
+natural break.
+
+Put each course in one pathway only. Repeating a course helps nobody who is doing
+them all, and it makes the total look longer than it is.
 
 - **Same start:** if several pathways need the same first courses, put those in a
   foundations pathway and give the others `builds_on: [<foundations-slug>]`. They
@@ -121,7 +127,7 @@ longer than they are and hides what is different about each.
   it into the foundations if every pathway needs it, or have one pathway build on
   the other.
 - **Nothing of its own:** a pathway made up of courses from other pathways
-  shouldn't exist. Tell the learner which courses to take for that goal instead.
+  shouldn't exist. Say in the plan which courses serve that goal instead.
 
 Before showing a plan, list each pathway's courses side by side and check that no
 course appears twice, and that the pathway hours add up to the real total. The site
