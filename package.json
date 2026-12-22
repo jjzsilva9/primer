@@ -5,7 +5,11 @@
   "type": "module",
   "description": "Primer: a static course website framework plus a Claude Code skill that generates course content.",
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "preinstall": "node scripts/check-node.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

@@ -48,7 +48,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={url('/')} aria-label={`${site.name} home`}>
-          <span class="brand__mark" aria-hidden="true">p</span>
+          <span class="brand__mark" aria-hidden="true">{site.name.trim().charAt(0).toLowerCase()}</span>
           <span class="brand__name">{site.name}</span>
         </a>
         <nav class="site-nav" aria-label="Main">

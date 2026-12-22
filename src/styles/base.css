@@ -75,6 +75,7 @@ h1, h2, h3, h4 { line-height: 1.2; margin: 0; text-wrap: balance; }
 kbd { font: 500 0.72rem var(--font-mono); padding: 1px 5px; border-radius: var(--radius-sm); border: 1px solid currentColor; opacity: 0.7; }
 code, pre, .cm-content { font-variant-ligatures: none; }
 code { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { overflow-wrap: anywhere; }
 :not(pre) > code { background: var(--bg-sunk); padding: 0.12em 0.38em; border-radius: var(--radius-sm); border: var(--bw) solid var(--border); }
 .eyebrow, .label { font: var(--label-weight) var(--label-size)/1.2 var(--font-label); text-transform: var(--label-transform); letter-spacing: var(--label-tracking); color: var(--text-muted); }
 .eyebrow { color: var(--accent-text); }
@@ -561,3 +562,9 @@ pre.astro-code, .prose pre, .prose-sm pre {
 .st-spark circle { fill: var(--accent); }
 .st-spark line { stroke: var(--border); }
 @media (max-width: 760px) { .st-kpis { grid-template-columns: repeat(2, 1fr); } .st-grid { grid-template-columns: 1fr; } }
+
+/* Long site names: smaller and at most two lines on phones, so the header never clips. */
+@media (max-width: 480px) {
+  [data-theme] .site-header .brand { font-size: 1.1rem; line-height: 1.1; }
+  .site-header .brand__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}

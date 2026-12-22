@@ -17,7 +17,7 @@ import { parse as parseYaml } from 'yaml';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const ROOT = join(REPO, 'src/content/courses');
-const PYTHON = process.env.PYTHON ?? 'python3';
+const PYTHON = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
 const TIMEOUT_MS = 60_000;
 const only = new Set(process.argv.slice(2));
 const harness = readFileSync(join(REPO, 'src/lib/harness.py'), 'utf8');
