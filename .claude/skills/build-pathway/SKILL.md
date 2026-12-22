@@ -37,10 +37,11 @@ npm run ledger      # pathways, their courses, and what each teaches/assumes/rev
 ls course-plans/pathways course-plans/courses sources
 ```
 
-Read the relevant plan files. New work must **reuse existing courses** (as
-pathway steps or `prerequisites`) and **never duplicate a concept** that's
+Read the relevant plan files. New work must **reuse existing courses** and **never duplicate a concept** that's
 already taught. If an existing course teaches something the new pathway needs,
-the course becomes a shared step or a prerequisite. Don't write a second course on it.
+reuse that course through `builds_on` or a foundations pathway. Don't write a second
+course on it, and don't list one course in two pathways (see "One pathway per course"
+in `references/structuring.md`).
 
 ## Phase 1: interview
 
@@ -75,7 +76,7 @@ Follow `references/structuring.md`:
   into 8–20 h courses. Several sources with the same goal get **merged** into one
   concept map, deduplicated, with the best source chosen per topic and ordered by
   dependency rather than by book. Sources with different goals become separate
-  pathways that can share courses.
+  pathways, with any overlap in a foundations pathway that they build on.
 - **Concept ledger.** Choose kebab-case concept ids at a useful grain (roughly one
   per lesson or pair of lessons: `conditional-probability`, `bayes-rule`, not
   `probability` or `chapter-3`). Reuse existing ids from `src/content/concepts.yaml`.
@@ -99,8 +100,8 @@ Write `course-plans/pathways/<pathway-slug>.md`. Follow the template of
 
 - Title, slug, goal, depth, level, audience, time budget, `entry_assumes`, notation decisions.
 - **Status table**: one row per course, with step, course slug, title, hours,
-  status (`planned` → `planned-in-detail` → `built` → `verified`), and a "shared"
-  flag for existing courses reused from elsewhere.
+  status (`planned` → `planned-in-detail` → `built` → `verified`), and a note
+  of any pathway it builds on. Check that no course is in two pathways.
 - **Per course**: why it's at this point, prerequisites, **teaches** and
   **assumes** concept ids (and **revisits**, if any), its modules with one-line
   scopes, capstone project idea and mock test idea, and estimated hours.
@@ -220,10 +221,10 @@ Always run `npm run ledger` first and keep every pathway valid.
   its `assumes` are already taught. Check that the courses after it don't now
   re-teach its concepts (move those concepts, or turn them into `revisits`). Update
   `why` lines for the neighbouring steps and the pathway plan's status table.
-- **A new pathway that overlaps an existing one**: reuse the shared courses as
-  steps. A course can belong to several pathways. Only write the courses that are
-  missing. If they share an opening run of courses, move it into a foundations
-  pathway and use `builds_on` (see `references/structuring.md`).
+- **A new pathway that overlaps an existing one**: don't repeat courses. Use
+  `builds_on`, moving the overlap into a foundations pathway if needed, and write only
+  the courses that are missing. If nothing is missing, don't make a pathway: tell the
+  learner which existing courses to take.
 - **New sources** (e.g. PDFs added to `sources/`): extract their TOCs, add them to
   the coverage table, and propose concrete changes (new lessons, modules or courses,
   or better explanations of existing concepts). Get approval before writing, then

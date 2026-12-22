@@ -316,6 +316,7 @@ for (const f of ls(PDIR, (f) => /\.ya?ml$/.test(f))) {
 }
 if (pathways.length) knownRoutes.add(routes.pathways());
 const coursesInPathways = new Set();
+const homeOf = new Map(); // course -> first pathway that lists it
 /** Courses of every pathway this one builds on, directly or not. */
 function earlierSteps(P, seen = new Set()) {
   return (P.builds_on ?? []).flatMap((b) => {
@@ -347,6 +348,8 @@ for (const { id, file, data: P } of pathways) {
     const where = `step ${i + 1} (${course})`;
     if (!course) return err(file, `step ${i + 1} has no course`);
     coursesInPathways.add(course);
+    if (homeOf.has(course) && homeOf.get(course) !== id) warn(file, `${where}: course is also in pathway "${homeOf.get(course)}" — keep it in one, and use builds_on or a foundations pathway for the overlap`);
+    else homeOf.set(course, id);
     if (steps.indexOf(course) !== i) return err(file, `${where}: course appears twice in the pathway`);
     const L = ledgers.get(course);
     if (!L) return err(file, `${where}: unknown course "${course}"`);

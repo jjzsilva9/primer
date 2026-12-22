@@ -10,7 +10,7 @@
 
 ## Status
 
-| Step | Course | Title | Hours | Status | Shared? |
+| Step | Course | Title | Hours | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `example-probability` | Example: Probability & Python | 0.5 | verified | — |
 | 2 | `example-monte-carlo` | Example: Monte Carlo simulation | 0.5 | verified | — |

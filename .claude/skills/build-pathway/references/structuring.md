@@ -26,7 +26,8 @@ Rules of thumb:
   If it's under ~5 h and isn't the only course (Overview depth), merge it with a
   neighbour or turn it into a module.
 - **A pathway = one goal.** If the user has two goals (e.g. "interview prep" and
-  "research-level theory"), build two pathways that **share** courses.
+  "research-level theory"), build two pathways, with anything both
+  need in a foundations pathway (see "One pathway per course").
 - Estimate hours honestly: lesson minutes × ~1.5 (for practice), plus project and
   test time. Record `estimated_hours` on courses and pathways.
 
@@ -76,16 +77,16 @@ Several textbooks or courses with an **overlapping goal are merged, not stacked*
    and record it in the plan.
 5. Sources with **different goals** (e.g. a trading-interview book and a
    measure-theory text) become **separate pathways**. Put the overlap (e.g. a
-   probability course) in one shared course that both pathways list as a step.
+   probability course) in a foundations pathway that both build on.
 
 ## Reusing what already exists
 
 Before planning, run `npm run ledger`. It lists every pathway, every course and
 what each teaches and assumes.
 
-- If an existing course already **teaches** a concept the new pathway needs, add
-  that course as a **step** (shared course) or as a `prerequisites:` entry. Don't
-  write a second course on it.
+- If an existing course already **teaches** a concept the new pathway needs, use
+  that course: `builds_on` its pathway, or move it into a foundations pathway. List
+  it under `prerequisites:` too. Don't write a second course on it.
 - If an existing course covers most of what's needed but is missing a topic, plan
   an **added module** in that course rather than a new course. Check that the
   existing pathways still validate afterwards.
@@ -108,14 +109,23 @@ what each teaches and assumes.
 Every chapter of every source appears exactly once. It is either mapped,
 merged (naming the chosen source) or skipped (with a reason).
 
-## Pathways with the same start
+## One pathway per course
 
-If two or more pathways would open with the same courses, don't repeat those
-steps. Put them in one foundations pathway and give each of the others
-`builds_on: [<foundations-slug>]`, so that it lists, and counts the hours of,
-only what comes after. Tell the learner the total for all the *different*
-courses, since adding up the pathways counts shared courses twice. A single course
-shared later on can stay a step in each pathway; say so in its `why`.
+Put each course in one pathway only. Repeating a course makes the pathways look
+longer than they are and hides what is different about each.
+
+- **Same start:** if several pathways need the same first courses, put those in a
+  foundations pathway and give the others `builds_on: [<foundations-slug>]`. They
+  then list, and count the hours of, only what comes after.
+- **Overlap later on:** keep the course in the pathway where it matters most. Move
+  it into the foundations if every pathway needs it, or have one pathway build on
+  the other.
+- **Nothing of its own:** a pathway made up of courses from other pathways
+  shouldn't exist. Tell the learner which courses to take for that goal instead.
+
+Before showing a plan, list each pathway's courses side by side and check that no
+course appears twice, and that the pathway hours add up to the real total. The site
+does allow a repeated course; do it only if the learner asks for it.
 
 ## Sequencing within a pathway
 

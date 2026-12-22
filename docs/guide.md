@@ -127,8 +127,7 @@ A one-line reminder, linked to the lesson that taught it.
 The full reference, with every field and an example of each component, is in
 [`.claude/skills/build-pathway/references/content-format.md`](../.claude/skills/build-pathway/references/content-format.md).
 The examples show what a site with several pathways looks like. There are three
-pathways: one with three strands, one that shares the probability course with
-the first, and a single-strand one. There is also a standalone course under
+pathways: one with three strands, one that builds on the first (`builds_on`), and a single-strand one. There is also a standalone course under
 "Other courses". Every course is tiny. Delete them all with the command in
 "Making it your own".
 [`CLAUDE.md`](../CLAUDE.md) describes the architecture.
