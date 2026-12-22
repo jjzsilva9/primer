@@ -96,7 +96,7 @@ npm run dev       # http://localhost:4321/primer/
 
 ```
 src/content/concepts.yaml           registry of concept ids used by the ledger
-src/content/pathways/<slug>.yaml    title, goal, entry_assumes, steps: [{course, why}]
+src/content/pathways/<slug>.yaml    title, goal, entry_assumes, builds_on, steps: [{course, why}]
 src/content/courses/<course>/
   course.yaml                       title, description, level, prerequisites, assumes, revisits, sources...
 glossary.yaml                       optional

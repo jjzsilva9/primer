@@ -54,6 +54,7 @@ file with comments per course.
 | `revisits` | `course.yaml` | Concepts taught by an earlier course that this course deliberately practises again (spaced review). Use them with `<Recall>`. |
 | `prerequisites` | `course.yaml` | Course slugs to finish first. Shown as "Before this course" and "Builds on". Must not form cycles. |
 | `entry_assumes` | pathway | Concepts the learner should know before step 1. |
+| `builds_on` | pathway | Pathways to finish first. Their courses count as already taken and can't be repeated as steps. Use it when several pathways would start with the same courses. |
 
 `npm run check:content` errors if:
 - an id is unknown;

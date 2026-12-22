@@ -201,8 +201,15 @@ export async function getPathwayView(pathwayId: string) {
   }));
   const totalHours = d.estimated_hours ?? Math.round(view.reduce((h, s) => h + s.hours, 0) * 10) / 10;
   const totalLessons = view.reduce((n, s) => n + s.lessons.length, 0);
-  const entry = d.entry_assumes.map((k) => concepts.get(k)?.name ?? k);
-  return { pathway, d, steps: view, strands: strandList, totalHours, totalLessons, minutes, entry };
+  // A pathway that continues another one links to it instead of listing entry knowledge.
+  const entry = d.builds_on.length ? [] : d.entry_assumes.map((k) => concepts.get(k)?.name ?? k);
+  const all = await getPathways();
+  const buildsOn = d.builds_on.flatMap((id) => {
+    const p = all.find((x) => x.id === id);
+    return p ? [{ title: p.data.title, href: routes.pathway(id) }] : [];
+  });
+  const leadsTo = all.filter((p) => p.data.builds_on.includes(pathwayId)).map((p) => ({ title: p.data.title, href: routes.pathway(p.id) }));
+  return { pathway, d, steps: view, strands: strandList, totalHours, totalLessons, minutes, entry, buildsOn, leadsTo };
 }
 
 export type PathwayView = Awaited<ReturnType<typeof getPathwayView>>;

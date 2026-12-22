@@ -60,6 +60,8 @@ const pathways = defineCollection({
     draft: z.boolean().default(false),
     /** Concepts the learner is expected to know before step 1. */
     entry_assumes: z.array(kebab).default([]),
+    /** Pathways to finish first. Their courses count as already taken, so this one lists only what comes after. */
+    builds_on: z.array(kebab).default([]),
     steps: z
       .array(
         z.object({

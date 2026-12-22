@@ -16,6 +16,12 @@ interface Props { v: PathwayView; others: { id: string; title: string }[] }
 const { v, others } = Astro.props;
 ---
 <div data-pathway-root data-steps={stepsJson(v, url)} data-title={v.d.title}>
+  {(v.buildsOn.length > 0 || v.leadsTo.length > 0) && (
+    <p class="wrap pathway-links">
+      {v.buildsOn.length > 0 && <span>Do {v.buildsOn.map((b, i) => <>{i > 0 && ', '}<a href={url(b.href)}>{b.title}</a></>)} first. The hours here count only what comes after it.</span>}
+      {v.leadsTo.length > 0 && <span>What comes next: {v.leadsTo.map((b, i) => <>{i > 0 && ', '}<a href={url(b.href)}>{b.title}</a></>)}.</span>}
+    </p>
+  )}
   <div class="pv pv--textbook"><Textbook v={v} /></div>
   <div class="pv pv--terminal"><Terminal v={v} others={others} /></div>
   <div class="pv pv--metro"><Metro v={v} /></div>
@@ -23,3 +29,6 @@ const { v, others } = Astro.props;
   <div class="pv pv--notebook"><Notebook v={v} /></div>
   <div class="pv pv--brutalist"><Brutalist v={v} /></div>
 </div>
+<style>
+  .pathway-links { padding-top: 1.25rem; margin-bottom: 0; }
+</style>

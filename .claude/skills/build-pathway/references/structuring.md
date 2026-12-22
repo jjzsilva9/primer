@@ -108,6 +108,15 @@ what each teaches and assumes.
 Every chapter of every source appears exactly once. It is either mapped,
 merged (naming the chosen source) or skipped (with a reason).
 
+## Pathways with the same start
+
+If two or more pathways would open with the same courses, don't repeat those
+steps. Put them in one foundations pathway and give each of the others
+`builds_on: [<foundations-slug>]`, so that it lists, and counts the hours of,
+only what comes after. Tell the learner the total for all the *different*
+courses, since adding up the pathways counts shared courses twice. A single course
+shared later on can stay a step in each pathway; say so in its `why`.
+
 ## Sequencing within a pathway
 
 - Steps are ordered so that every `assumes` is satisfied by `entry_assumes` or an

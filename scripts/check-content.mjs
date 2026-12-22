@@ -10,6 +10,7 @@
 //   - no cycles in course prerequisites
 //   - within a pathway, each concept a course assumes or revisits is taught by an
 //     earlier course in the pathway or listed in the pathway's entry_assumes
+//   - pathways listed in builds_on count as earlier steps
 //   - within a pathway, no concept is taught by two courses (use `revisits`)
 //   - <Recall course concept> points at a course that teaches that concept
 //
@@ -315,6 +316,15 @@ for (const f of ls(PDIR, (f) => /\.ya?ml$/.test(f))) {
 }
 if (pathways.length) knownRoutes.add(routes.pathways());
 const coursesInPathways = new Set();
+/** Courses of every pathway this one builds on, directly or not. */
+function earlierSteps(P, seen = new Set()) {
+  return (P.builds_on ?? []).flatMap((b) => {
+    const B = pathways.find((x) => x.id === b)?.data;
+    if (!B || seen.has(b)) return [];
+    seen.add(b);
+    return [...earlierSteps(B, seen), ...(B.steps ?? []).map((s) => s?.course)];
+  });
+}
 for (const { id, file, data: P } of pathways) {
   const steps = (P.steps ?? []).map((s) => s?.course);
   const strandIds = new Set((P.strands ?? []).map((s) => s?.id));
@@ -325,6 +335,14 @@ for (const { id, file, data: P } of pathways) {
   checkConcepts(file, entry, 'entry_assumes');
   const known = new Set(entry); // concepts available before the current step
   const taughtBy = new Map(); // concept -> course in this pathway
+  for (const b of P.builds_on ?? []) {
+    if (b === id || !pathways.some((x) => x.id === b)) err(file, `builds_on: "${b}" is not another pathway`);
+  }
+  const earlier = earlierSteps(P, new Set([id]));
+  for (const course of earlier) {
+    if (steps.includes(course)) err(file, `course "${course}" is already in a pathway this one builds on`);
+    ledgers.get(course)?.teaches.forEach((c) => { known.add(c); taughtBy.set(c, course); });
+  }
   steps.forEach((course, i) => {
     const where = `step ${i + 1} (${course})`;
     if (!course) return err(file, `step ${i + 1} has no course`);
@@ -334,6 +352,7 @@ for (const { id, file, data: P } of pathways) {
     if (!L) return err(file, `${where}: unknown course "${course}"`);
     if (L.draft) warn(file, `${where}: course is a draft and is hidden on the site`);
     for (const p of L.prerequisites) {
+      if (earlier.includes(p)) continue;
       const pi = steps.indexOf(p);
       if (pi === -1) warn(file, `${where}: prerequisite "${p}" is not in this pathway — learners may need to take it separately`);
       else if (pi > i) warn(file, `${where}: prerequisite "${p}" comes later (step ${pi + 1}) — reorder the steps`);
@@ -382,7 +401,7 @@ for (const { file, body, course: from } of docs) {
     if (!L) { err(file, `<Recall course="${c}">: unknown course`); continue; }
     if (!L.teaches.has(k)) { err(file, `<Recall course="${c}" concept="${k}">: that course does not teach "${k}"`); continue; }
     const earlierInPathway = pathways.some(({ data }) => {
-      const st = (data.steps ?? []).map((s) => s?.course);
+      const st = [...earlierSteps(data), ...(data.steps ?? []).map((s) => s?.course)];
       return st.includes(from) && st.indexOf(c) > -1 && st.indexOf(c) < st.indexOf(from);
     });
     if (c === from) warn(file, `<Recall> points at its own course — just link to the lesson instead`);

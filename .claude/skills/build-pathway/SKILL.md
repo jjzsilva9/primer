@@ -222,7 +222,8 @@ Always run `npm run ledger` first and keep every pathway valid.
   `why` lines for the neighbouring steps and the pathway plan's status table.
 - **A new pathway that overlaps an existing one**: reuse the shared courses as
   steps. A course can belong to several pathways. Only write the courses that are
-  missing.
+  missing. If they share an opening run of courses, move it into a foundations
+  pathway and use `builds_on` (see `references/structuring.md`).
 - **New sources** (e.g. PDFs added to `sources/`): extract their TOCs, add them to
   the coverage table, and propose concrete changes (new lessons, modules or courses,
   or better explanations of existing concepts). Get approval before writing, then

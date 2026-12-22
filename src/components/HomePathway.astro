@@ -20,7 +20,7 @@ const href = url(routes.pathway(v.pathway.id));
     <span class="hp-num" aria-hidden="true"><span class="hp-num__r">{roman(n)}</span><span class="hp-num__d">{String(n).padStart(2, '0')}</span></span>
     <div class="hp-title">
       <h3><a href={href}><span class="hp-dir">{v.pathway.id}/</span><span class="hp-name">{v.d.title}</span></a></h3>
-      <p class="home-path__meta">{plural(v.steps.length, 'course')} · {plural(v.totalLessons, 'lesson')} · about {hrs(v.totalHours)}<span class="hp-goal"> · {v.d.goal}</span></p>
+      <p class="home-path__meta">{v.buildsOn.map((b) => <span>After <a href={url(b.href)}>{b.title}</a> · </span>)}{plural(v.steps.length, 'course')} · {plural(v.totalLessons, 'lesson')} · about {hrs(v.totalHours)}<span class="hp-goal"> · {v.d.goal}</span></p>
     </div>
     <div class="home-path__side">
       <Progress keys={v.steps.flatMap((s) => s.keys)} label={`${v.d.title} progress`} />
